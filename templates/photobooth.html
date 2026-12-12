@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Photobooth & AI Studio - Locket Gold</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #090a0f;
+      --card-bg: rgba(22, 27, 34, 0.7);
+      --border: rgba(255, 255, 255, 0.08);
+      --gold-primary: #ffd700;
+      --gold-btn: linear-gradient(135deg, #ffd700 0%, #ffb700 100%);
+      --ai-btn: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+      --text: #f0f6fc;
+      --text-muted: #8b949e;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      width: 100%;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 183, 0, 0.05));
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-primary);
+      font-size: 24px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .header-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-gold {
+      background: var(--gold-btn);
+      color: #000;
+    }
+
+    .btn-ai {
+      background: var(--ai-btn);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-danger-sm {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-danger-sm:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #11141c;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 520px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--gold-primary);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 215, 0, 0.3);
+    }
+
+    .card-img-wrap {
+      width: 100%;
+      height: 220px;
+      background: #11141a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .card-img {
+      max-width: 90%;
+      max-height: 90%;
+      object-fit: contain;
+    }
+
+    .card-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 215, 0, 0.15);
+      color: var(--gold-primary);
+    }
+
+    .badge-ai {
+      background: rgba(168, 85, 247, 0.15);
+      color: #c084fc;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-camera-retro"></i></div>
+        <div>
+          <h1>Photobooth & AI Studio</h1>
+          <p class="subtitle">Quản lý Khung ảnh, Tải thêm Khung & Tạo Filter AI</p>
+        </div>
+      </div>
+      <div class="header-btns">
+        <button class="btn btn-gold" onclick="openModal('uploadModal')">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Tải Thêm Khung
+        </button>
+        <button class="btn btn-ai" onclick="openModal('aiModal')">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Tạo Filter AI
+        </button>
+        <a href="/admin" class="btn btn-secondary">
+          <i class="fa-solid fa-arrow-left"></i> Về Admin Studio
+        </a>
+      </div>
+    </header>
+
+    <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+      <h2 style="font-size: 18px;" id="count-text">Đang tải danh mục khung & AI...</h2>
+    </div>
+
+    <div class="grid" id="frames-grid">
+      <!-- Cards rendered here via JS -->
+    </div>
+  </div>
+
+  <!-- MODAL 1: TẢI THÊM KHUNG -->
+  <div class="modal" id="uploadModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-cloud-arrow-up" style="color: var(--gold-primary);"></i> Tải Thêm Khung Mới</h3>
+        <button class="btn-danger-sm" onclick="closeModal('uploadModal')">&times;</button>
+      </div>
+      <form id="uploadFrameForm" onsubmit="handleUploadFrame(event)">
+        <div class="form-group">
+          <label>Chọn file ảnh khung PNG (Trong suốt / Transparent)</label>
+          <input type="file" id="frame_file" class="form-control" accept="image/png" required>
+        </div>
+        <div class="form-group">
+          <label>Tên hiển thị khung</label>
+          <input type="text" id="frame_name" class="form-control" placeholder="Ví dụ: Photobooth Jennie 4 Ô" required>
+        </div>
+        <div class="form-group">
+          <label>Mã ID khung (Viết liền không dấu, bắt đầu bằng pb_ hoặc frame_)</label>
+          <input type="text" id="frame_id_input" class="form-control" placeholder="Ví dụ: pb_jennie_4cut">
+        </div>
+        <div class="form-group">
+          <label>Loại khung</label>
+          <select id="frame_type_select" class="form-control">
+            <option value="photobooth">Photobooth Nhiều Ô (Tự động nhận diện ô chụp)</option>
+            <option value="single">Khung Đơn 1 Ô (Khung viền thông thường)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Danh mục</label>
+          <input type="text" id="frame_category" class="form-control" value="Photobooth 📸">
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('uploadModal')">Hủy</button>
+          <button type="submit" class="btn btn-gold" id="btnUploadSubmit">Tải Lên & Đồng Bộ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TẠO FILTER AI -->
+  <div class="modal" id="aiModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-wand-magic-sparkles" style="color: #c084fc;"></i> Tạo Filter AI Mới</h3>
+        <button class="btn-danger-sm" onclick="closeModal('aiModal')">&times;</button>
+      </div>
+      <form id="createAiForm" onsubmit="handleCreateAi(event)">
+        <div class="form-group">
+          <label>Tên Filter AI</label>
+          <input type="text" id="ai_name" class="form-control" placeholder="Ví dụ: Tai Cáo Anime / Mắt Anime" required>
+        </div>
+        <div class="form-group">
+          <label>Mã Filter ID (bắt đầu bằng stk_ hoặc ai_)</label>
+          <input type="text" id="ai_id" class="form-control" placeholder="Ví dụ: stk_tai_cao_anime" required>
+        </div>
+        <div class="form-group">
+          <label>Prompt mô tả hiệu ứng AI (Kira AI Engine)</label>
+          <textarea id="ai_prompt" class="form-control"
+            placeholder="Ví dụ: Keep the person's exact face, expression, pose, and background from the photo, add beautiful fluffy fox ears on top of head, high aesthetic anime style."
+            required></textarea>
+        </div>
+        <div class="form-group">
+          <label>URL icon xem trước (Tùy chọn)</label>
+          <input type="text" id="ai_icon_url" class="form-control" placeholder="https://..."
+            value="https://filter.mhieu271106.workers.dev/assets/ai/stk_tai_tho.png">
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('aiModal')">Hủy</button>
+          <button type="submit" class="btn btn-ai" id="btnAiSubmit">Kích Hoạt Filter AI</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch('/api/photobooth/catalog');
+        const data = await res.json();
+        const grid = document.getElementById('frames-grid');
+        const countText = document.getElementById('count-text');
+
+        if (!data.frames || data.frames.length === 0) {
+          grid.innerHTML = '<p style="color: var(--text-muted); grid-column: 1/-1;">Chưa có khung nào trong hệ thống.</p>';
+          countText.innerText = '0 Khung';
+          return;
+        }
+
+        countText.innerText = `Danh sách ${data.frames.length} khung & filter khả dụng`;
+        grid.innerHTML = data.frames.map(f => {
+          const isAi = f.id.startsWith('stk_') || f.id.startsWith('ai_');
+          return `
+            <div class="card">
+              <div class="card-img-wrap">
+                <img class="card-img" src="/assets/frames/${f.id}.png" onerror="this.src='${f.imageUrl || '/assets/frames/icon_' + f.id + '.png'}'" alt="${f.name}">
+              </div>
+              <div class="card-body">
+                <div>
+                  <div class="card-title">${f.name || f.id}</div>
+                  <div class="card-id">${f.id}</div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                  <span class="badge ${isAi ? 'badge-ai' : ''}">
+                    <i class="fa-solid ${isAi ? 'fa-wand-magic-sparkles' : (f.slots_count > 1 ? 'fa-layer-group' : 'fa-image')}"></i> 
+                    ${isAi ? 'Filter AI 3D' : (f.slots_count > 1 ? f.slots_count + ' Ô (Photobooth)' : 'Khung Đơn')}
+                  </span>
+                  <button class="btn-danger-sm" onclick="deleteFrame('${f.id}')" title="Xóa khung/filter">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        document.getElementById('count-text').innerText = 'Lỗi tải danh mục';
+        console.error(err);
+      }
+    }
+
+    async function handleUploadFrame(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnUploadSubmit');
+      btn.disabled = true;
+      btn.innerText = 'Đang tải lên...';
+
+      const file = document.getElementById('frame_file').files[0];
+      const name = document.getElementById('frame_name').value;
+      const frame_id = document.getElementById('frame_id_input').value;
+      const frame_type = document.getElementById('frame_type_select').value;
+      const category = document.getElementById('frame_category').value;
+
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('name', name);
+      fd.append('frame_id', frame_id);
+      fd.append('frame_type', frame_type);
+      fd.append('category', category);
+
+      try {
+        const res = await fetch('/api/photobooth/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.success) {
+          alert('✅ Tải khung thành công: ' + data.frame_id);
+          closeModal('uploadModal');
+          document.getElementById('uploadFrameForm').reset();
+          loadCatalog();
+        } else {
+          alert('❌ Lỗi: ' + (data.message || 'Không thể tải lên'));
+        }
+      } catch (err) {
+        alert('❌ Lỗi mạng: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Tải Lên & Đồng Bộ';
+      }
+    }
+
+    async function handleCreateAi(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnAiSubmit');
+      btn.disabled = true;
+      btn.innerText = 'Đang kích hoạt...';
+
+      const payload = {
+        name: document.getElementById('ai_name').value,
+        filter_id: document.getElementById('ai_id').value,
+        prompt: document.getElementById('ai_prompt').value,
+        icon_url: document.getElementById('ai_icon_url').value
+      };
+
+      try {
+        const res = await fetch('/api/photobooth/create-ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('✨ Kích hoạt Filter AI thành công: ' + data.filter_id);
+          closeModal('aiModal');
+          document.getElementById('createAiForm').reset();
+          loadCatalog();
+        } else {
+          alert('❌ Lỗi: ' + (data.message || 'Không thể tạo Filter AI'));
+        }
+      } catch (err) {
+        alert('❌ Lỗi mạng: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Kích Hoạt Filter AI';
+      }
+    }
+
+    async function deleteFrame(id) {
+      if (!confirm('Bạn có chắc muốn xóa khung/filter: ' + id + '?')) return;
+      try {
+        const res = await fetch('/api/photobooth/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ frame_id: id })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('🗑️ Đã xóa thành công!');
+          loadCatalog();
+        } else {
+          alert('❌ Lỗi: ' + data.message);
+        }
+      } catch (err) {
+        alert('❌ Lỗi: ' + err.message);
+      }
+    }
+
+    loadCatalog();
+  </script>
+</body>
+
+</html>

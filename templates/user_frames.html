@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khung Riêng Của Bạn - Locket Gold Tmanh</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #07090f;
+      --card: rgba(17, 24, 39, 0.85);
+      --border: rgba(255, 255, 255, 0.1);
+      --gold: #fbbf24;
+      --gold-grad: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 860px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .login-wrap { max-width: 440px; margin: 60px auto; text-align: center; }
+    .icon-box {
+      width: 60px; height: 60px; border-radius: 18px;
+      background: var(--gold-grad); color: #000;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; margin: 0 auto 16px;
+    }
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    p.sub { color: var(--muted); font-size: 13.5px; margin-bottom: 20px; line-height: 1.5; }
+    label { display: block; text-align: left; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input[type="text"], input[type="file"] {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      background: rgba(0,0,0,0.4); border: 1px solid var(--border);
+      color: #fff; font-family: inherit; font-size: 14px; margin-bottom: 14px; outline: none;
+    }
+    input:focus { border-color: var(--gold); }
+    .btn {
+      padding: 12px 18px; border-radius: 12px; border: none;
+      font-weight: 700; font-family: inherit; font-size: 14.5px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-gold { background: var(--gold-grad); color: #000; width: 100%; }
+    .btn-sec { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); }
+    .btn-del { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.35); padding: 6px 10px; font-size: 12px; border-radius: 8px; cursor: pointer; }
+    .msg { padding: 12px 14px; border-radius: 12px; font-size: 13px; margin-top: 12px; display: none; text-align: left; }
+    .msg-err { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
+    .msg-ok { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+    .frame-card { background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .checker {
+      height: 190px; display: flex; align-items: center; justify-content: center;
+      background-image: linear-gradient(45deg, #161b26 25%, transparent 25%), linear-gradient(-45deg, #161b26 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #161b26 75%), linear-gradient(-45deg, transparent 75%, #161b26 75%);
+      background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      background-color: #0e121a;
+    }
+    .checker img { max-width: 90%; max-height: 90%; object-fit: contain; }
+    .frame-info { padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(251,191,36,0.15); color: var(--gold); font-weight: 600; display: inline-block; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="login-view" class="card login-wrap">
+      <div class="icon-box"><i class="fa-solid fa-image"></i></div>
+      <h1>Khung Riêng Của Bạn</h1>
+      <p class="sub">Đăng nhập bằng đúng link acc Locket từ đúng thiết bị/IP đã cài DNS để tải lên khung viền trong suốt dùng riêng cho bạn.</p>
+      <form onsubmit="doLogin(event)">
+        <label>Link acc Locket hoặc Username</label>
+        <input type="text" id="login-target" placeholder="https://locket.cam/... hoặc @username" required>
+        <button type="submit" class="btn btn-gold" id="btn-login">
+          <i class="fa-solid fa-right-to-bracket"></i> Đăng Nhập
+        </button>
+      </form>
+      <div id="login-msg" class="msg"></div>
+    </div>
+
+    <div id="dash-view" style="display: none;">
+      <div class="header card">
+        <div>
+          <h1 id="user-title">Xin chào!</h1>
+          <p class="sub" style="margin:0;" id="user-meta">IP đã khóa: ...</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="/cap-mau" class="btn btn-sec" style="text-decoration:none;"><i class="fa-solid fa-palette"></i> Cap Màu Riêng</a>
+          <button class="btn btn-sec" onclick="doLogout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng Xuất</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 17px; margin-bottom: 12px;"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--gold);"></i> Thêm Khung Trong Suốt Từ Ảnh Trong Máy</h2>
+        <p class="sub" style="margin-bottom: 14px;">Chỉ hỗ trợ file ảnh PNG có nền trong suốt (có vùng trống để lồng ảnh Locket). Khung bạn tải lên chỉ hiển thị riêng trên tài khoản của bạn, không công khai.</p>
+        <form onsubmit="uploadFrame(event)">
+          <label>Chọn ảnh khung PNG trong suốt từ máy</label>
+          <input type="file" id="frame-file" accept="image/png,image/*" required>
+          <label>Tên khung hiển thị</label>
+          <input type="text" id="frame-name" placeholder="Ví dụ: Khung Cute Của Tôi" required>
+          <button type="submit" class="btn btn-gold" id="btn-upload">
+            <i class="fa-solid fa-plus"></i> Tải Lên Khung Riêng
+          </button>
+        </form>
+        <div id="upload-msg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 17px; margin-bottom: 14px;"><i class="fa-solid fa-layer-group" style="color: var(--gold);"></i> Danh Sách Khung Riêng Của Bạn (<span id="frame-count">0</span>)</h2>
+        <div class="grid" id="frames-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function authHeaders() {
+      const t = localStorage.getItem('user_frame_token') || '';
+      return { 'X-User-Token': t };
+    }
+
+    async function doLogin(e) {
+      e.preventDefault();
+      const target = document.getElementById('login-target').value.trim();
+      const btn = document.getElementById('btn-login');
+      const box = document.getElementById('login-msg');
+      btn.disabled = true;
+      box.style.display = 'none';
+      try {
+        const res = await fetch('/api/user-frames/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ target })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          localStorage.setItem('user_frame_token', data.token);
+          showDash(data);
+        } else {
+          box.className = 'msg msg-err';
+          box.style.display = 'block';
+          box.innerText = '❌ ' + (data.detail || 'Đăng nhập thất bại!');
+        }
+      } catch (err) {
+        box.className = 'msg msg-err';
+        box.style.display = 'block';
+        box.innerText = '❌ Lỗi: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function doLogout() {
+      await fetch('/api/user-frames/logout', { method: 'POST', headers: authHeaders(), credentials: 'include' }).catch(() => {});
+      localStorage.removeItem('user_frame_token');
+      document.getElementById('dash-view').style.display = 'none';
+      document.getElementById('login-view').style.display = 'block';
+    }
+
+    async function showDash(info) {
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('dash-view').style.display = 'block';
+      document.getElementById('user-title').innerText = 'Khung riêng: @' + (info.username || 'bạn');
+      document.getElementById('user-meta').innerText = '🔒 Thiết bị IP: ' + (info.bound_ip || '');
+      loadFrames();
+    }
+
+    async function loadFrames() {
+      const res = await fetch('/api/user-frames/list', { headers: authHeaders(), credentials: 'include' });
+      if (!res.ok) {
+        localStorage.removeItem('user_frame_token');
+        document.getElementById('dash-view').style.display = 'none';
+        document.getElementById('login-view').style.display = 'block';
+        return;
+      }
+      const data = await res.json();
+      document.getElementById('user-title').innerText = 'Khung riêng: @' + (data.username || 'bạn');
+      document.getElementById('user-meta').innerText = '🔒 Thiết bị IP: ' + (data.bound_ip || '');
+      const frames = data.frames || [];
+      document.getElementById('frame-count').innerText = frames.length;
+      const grid = document.getElementById('frames-grid');
+      if (!frames.length) {
+        grid.innerHTML = '<p style="color: var(--muted); grid-column: 1/-1; font-size: 13.5px;">Bạn chưa tải khung riêng nào.</p>';
+        return;
+      }
+      grid.innerHTML = frames.map(f => `
+        <div class="frame-card">
+          <div class="checker"><img src="/user-frames/${data.uid}/${f.filename}" alt="${f.name}"></div>
+          <div class="frame-info">
+            <div style="overflow:hidden;">
+              <div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${f.name}</div>
+              <span class="badge">${f.slots >= 2 ? 'Photobooth ' + f.slots + ' Ô' : 'Khung Đơn'}</span>
+            </div>
+            <button class="btn-del" onclick="deleteFrame('${f.id}')"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function uploadFrame(e) {
+      e.preventDefault();
+      const file = document.getElementById('frame-file').files[0];
+      const name = document.getElementById('frame-name').value.trim();
+      const btn = document.getElementById('btn-upload');
+      const box = document.getElementById('upload-msg');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm tra & tải lên...';
+      box.style.display = 'none';
+
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('name', name);
+
+      try {
+        const res = await fetch('/api/user-frames/upload', {
+          method: 'POST',
+          headers: authHeaders(),
+          credentials: 'include',
+          body: fd
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          box.className = 'msg msg-ok';
+          box.style.display = 'block';
+          box.innerText = '✅ ' + data.message + ' Mở lại Locket để thấy khung trong mục "Khung Riêng Của Bạn ✨".';
+          document.getElementById('frame-file').value = '';
+          document.getElementById('frame-name').value = '';
+          loadFrames();
+        } else {
+          box.className = 'msg msg-err';
+          box.style.display = 'block';
+          box.innerText = '❌ ' + (data.detail || 'Ảnh không hợp lệ!');
+        }
+      } catch (err) {
+        box.className = 'msg msg-err';
+        box.style.display = 'block';
+        box.innerText = '❌ Lỗi: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-plus"></i> Tải Lên Khung Riêng';
+      }
+    }
+
+    async function deleteFrame(id) {
+      if (!confirm('Xóa khung này?')) return;
+      const res = await fetch('/api/user-frames/delete', {
+        method: 'POST',
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ frame_id: id })
+      });
+      if (res.ok) loadFrames();
+    }
+
+    if (localStorage.getItem('user_frame_token')) {
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('dash-view').style.display = 'block';
+      loadFrames();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cap Màu Riêng Của Bạn - Locket Gold</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #07090f;
+      --card: rgba(17, 24, 39, 0.88);
+      --border: rgba(255, 255, 255, 0.1);
+      --gold: #fbbf24;
+      --gold-grad: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: radial-gradient(circle at top right, rgba(251, 191, 36, 0.08), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 880px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(12px);
+    }
+    .login-wrap { max-width: 460px; margin: 54px auto; text-align: center; }
+    .icon-box {
+      width: 62px; height: 62px; border-radius: 18px;
+      background: linear-gradient(135deg, #ff5f6d 0%, #ffc371 100%);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; margin: 0 auto 16px;
+      box-shadow: 0 10px 25px rgba(255, 95, 109, 0.28);
+    }
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    p.sub { color: var(--muted); font-size: 13.5px; margin-bottom: 18px; line-height: 1.55; }
+    .ip-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 13px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7; font-size: 12.5px; font-weight: 600;
+      margin-bottom: 18px;
+    }
+    label { display: block; text-align: left; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input[type="text"], select {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      background: rgba(0, 0, 0, 0.42); border: 1px solid var(--border);
+      color: #fff; font-family: inherit; font-size: 14px; outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--gold); }
+    .field { margin-bottom: 15px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 620px) {
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+    }
+    .color-input-wrap {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(0, 0, 0, 0.42); border: 1px solid var(--border);
+      border-radius: 12px; padding: 6px 10px;
+    }
+    .color-input-wrap input[type="color"] {
+      width: 34px; height: 30px; border: none; background: transparent;
+      cursor: pointer; padding: 0; border-radius: 6px;
+    }
+    .color-input-wrap input[type="text"] {
+      border: none; background: transparent; padding: 4px; font-family: monospace; font-size: 13px;
+    }
+    .btn {
+      padding: 11px 16px; border-radius: 12px; border: none;
+      font-weight: 700; font-family: inherit; font-size: 14px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none;
+    }
+    .btn-gold { background: var(--gold-grad); color: #000; width: 100%; }
+    .btn-sec { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    .btn-del { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+    .btn-edit { background: rgba(251,191,36,0.16); color: #fcd34d; border: 1px solid rgba(251,191,36,0.35); }
+    .msg { padding: 12px 14px; border-radius: 12px; font-size: 13px; margin-top: 12px; display: none; text-align: left; }
+    .msg-err { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
+    .msg-ok { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .preview-stage {
+      background: radial-gradient(circle at center, #1e293b 0%, #0b0f19 100%);
+      border: 1px dashed rgba(255,255,255,0.18);
+      border-radius: 16px;
+      padding: 26px 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      margin-bottom: 18px;
+    }
+    .locket-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 999px;
+      font-weight: 700; font-size: 16px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+      max-width: 100%; word-break: break-word; text-align: center;
+    }
+    .presets-bar, .emoji-bar, .text-color-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;
+    }
+    .swatch {
+      width: 34px; height: 28px; border-radius: 9px;
+      border: 2px solid rgba(255,255,255,0.22); cursor: pointer;
+    }
+    .emoji-btn {
+      padding: 5px 9px; border-radius: 9px; background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border); color: #fff; cursor: pointer; font-size: 15px;
+    }
+    .cap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .cap-item {
+      background: rgba(0,0,0,0.36); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+      justify-content: space-between;
+    }
+    .cap-meta {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 11.5px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="login-view" class="card login-wrap">
+      <div class="icon-box"><i class="fa-solid fa-palette"></i></div>
+      <h1>Cap Màu Riêng Của Bạn</h1>
+      <p class="sub">Tự tạo Caption màu gradient &amp; emoji hiển thị riêng trên Locket Gold của bạn. Chỉ cần nhập đúng <b>link acc Locket</b> từ đúng <b>địa chỉ IP</b> đang dùng tài khoản — hoàn toàn riêng tư theo từng acc.</p>
+      <div class="ip-chip"><i class="fa-solid fa-shield-halved"></i> IP thiết bị hiện tại: <span id="detected-ip">Đang kiểm tra...</span></div>
+      <form onsubmit="doLogin(event)">
+        <div class="field">
+          <label>Link acc Locket hoặc Username</label>
+          <input type="text" id="login-target" placeholder="https://locket.cam/... hoặc @username" required>
+        </div>
+        <button type="submit" class="btn btn-gold" id="btn-login">
+          <i class="fa-solid fa-right-to-bracket"></i> Đăng Nhập Tạo Cap Màu
+        </button>
+      </form>
+      <div id="login-msg" class="msg"></div>
+    </div>
+
+    <div id="dash-view" style="display: none;">
+      <div class="header card">
+        <div>
+          <h1 id="user-title">Cap màu: @...</h1>
+          <p class="sub" style="margin:0;" id="user-meta">🔒 IP xác thực: ...</p>
+        </div>
+        <div class="header-actions">
+          <a href="/khung-rieng" class="btn btn-sec btn-sm"><i class="fa-solid fa-image"></i> Khung Riêng</a>
+          <button class="btn btn-sec btn-sm" onclick="doLogout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng Xuất</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 17px; margin-bottom: 12px;" id="form-heading">
+          <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--gold);"></i> Tạo Cap Màu Mới Cho Tài Khoản
+        </h2>
+        <p class="sub" style="margin-bottom: 14px;">Cap màu chỉ đồng bộ riêng về tài khoản của bạn (mục <b>Cap Riêng Của Bạn 🎨</b>), người khác không nhìn thấy.</p>
+
+        <div class="preview-stage">
+          <span style="font-size:11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;">Xem trước trên Locket</span>
+          <div id="live-pill" class="locket-pill" style="background: linear-gradient(135deg, #FF5F6D, #FFC371); color: #FFFFFF;">
+            <span id="prev-emoji">✨</span>
+            <span id="prev-text">Cap màu của bạn</span>
+          </div>
+        </div>
+
+        <form onsubmit="saveCaption(event)">
+          <input type="hidden" id="edit-cap-id" value="">
+          <div class="row-2 field">
+            <div>
+              <label>Nội dung Cap (<span id="char-count">0</span>/80)</label>
+              <input type="text" id="cap-text" maxlength="80" placeholder="Ví dụ: Đang chill một mình..." oninput="updatePreview()" required>
+            </div>
+            <div>
+              <label>Icon / Emoji (tùy chọn)</label>
+              <input type="text" id="cap-emoji" maxlength="12" value="✨" placeholder="Để trống nếu không dùng icon" oninput="updatePreview()">
+              <div class="emoji-bar">
+                <button type="button" class="emoji-btn" onclick="pickEmoji('✨')">✨</button>
+                <button type="button" class="emoji-btn" onclick="pickEmoji('💖')">💖</button>
+                <button type="button" class="emoji-btn" onclick="pickEmoji('🔥')">🔥</button>
+                <button type="button" class="emoji-btn" onclick="pickEmoji('🥺')">🥺</button>
+                <button type="button" class="emoji-btn" onclick="pickEmoji('🌙')">🌙</button>
+                <button type="button" class="emoji-btn" onclick="pickEmoji('☕')">☕</button>
+                <button type="button" class="emoji-btn" onclick="pickEmoji('🌸')">🌸</button>
+                <button type="button" class="emoji-btn" onclick="pickEmoji('🎧')">🎧</button>
+                <button type="button" class="emoji-btn" onclick="pickEmoji('😤')">😤</button>
+                <button type="button" class="emoji-btn" onclick="pickEmoji('')">Không</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Mẫu màu gợi ý nhanh</label>
+            <div class="presets-bar" id="presets-bar"></div>
+          </div>
+
+          <div class="row-2 field">
+            <div>
+              <label>Kiểu nền</label>
+              <select id="bg-mode" onchange="onBgModeChange()">
+                <option value="2">Gradient 2 màu</option>
+                <option value="3">Gradient 3 màu</option>
+                <option value="1">1 màu đơn sắc</option>
+              </select>
+            </div>
+            <div>
+              <label>Số dòng tối đa</label>
+              <select id="cap-lines">
+                <option value="1">1 dòng (gọn)</option>
+                <option value="2">2 dòng (cap dài)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-3 field">
+            <div>
+              <label>Màu nền 1</label>
+              <div class="color-input-wrap">
+                <input type="color" id="c1-picker" value="#FF5F6D" oninput="syncHex('c1', this.value)">
+                <input type="text" id="c1-hex" value="#FF5F6D" maxlength="9" oninput="syncPicker('c1', this.value)">
+              </div>
+            </div>
+            <div id="c2-wrap">
+              <label>Màu nền 2</label>
+              <div class="color-input-wrap">
+                <input type="color" id="c2-picker" value="#FFC371" oninput="syncHex('c2', this.value)">
+                <input type="text" id="c2-hex" value="#FFC371" maxlength="9" oninput="syncPicker('c2', this.value)">
+              </div>
+            </div>
+            <div id="c3-wrap" style="display: none;">
+              <label>Màu nền 3</label>
+              <div class="color-input-wrap">
+                <input type="color" id="c3-picker" value="#A855F7" oninput="syncHex('c3', this.value)">
+                <input type="text" id="c3-hex" value="#A855F7" maxlength="9" oninput="syncPicker('c3', this.value)">
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Màu chữ</label>
+            <div class="row-2">
+              <div class="color-input-wrap">
+                <input type="color" id="tc-picker" value="#FFFFFF" oninput="syncHex('tc', this.value)">
+                <input type="text" id="tc-hex" value="#FFFFFF" maxlength="9" oninput="syncPicker('tc', this.value)">
+              </div>
+              <div class="text-color-bar">
+                <button type="button" class="emoji-btn" style="background:#FFFFFF;color:#000;" onclick="pickTextColor('#FFFFFF')">Trắng</button>
+                <button type="button" class="emoji-btn" style="background:#000000;color:#fff;" onclick="pickTextColor('#000000')">Đen</button>
+                <button type="button" class="emoji-btn" style="background:#FDE047;color:#000;" onclick="pickTextColor('#FDE047')">Vàng</button>
+                <button type="button" class="emoji-btn" style="background:#FBCFE8;color:#000;" onclick="pickTextColor('#FBCFE8')">Hồng</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-gold" id="btn-save" style="flex:1;">
+              <i class="fa-solid fa-plus"></i> Thêm Cap Màu Riêng
+            </button>
+            <button type="button" class="btn btn-sec" id="btn-cancel-edit" style="display:none;" onclick="resetEditor()">Hủy sửa</button>
+          </div>
+        </form>
+        <div id="save-msg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 17px; margin-bottom: 14px;">
+          <i class="fa-solid fa-swatchbook" style="color: var(--gold);"></i> Cap Màu Riêng Của Bạn (<span id="cap-count">0</span>)
+        </h2>
+        <div class="cap-grid" id="captions-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = [
+      ['#FF5F6D', '#FFC371', '#FFFFFF'],
+      ['#2193B0', '#6DD5ED', '#FFFFFF'],
+      ['#FF7EB3', '#FF477E', '#FFFFFF'],
+      ['#7F00FF', '#E100FF', '#FFFFFF'],
+      ['#11998E', '#38EF7D', '#FFFFFF'],
+      ['#141E30', '#243B55', '#FFFFFF'],
+      ['#F6D365', '#FDA085', '#000000'],
+      ['#FC466B', '#3F5EFB', '#FFFFFF'],
+      ['#EE9CA7', '#FFDDE1', '#1F2937'],
+      ['#F59E0B', '#FDE68A', '#000000'],
+    ];
+
+    let cachedCaptions = [];
+
+    function escHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function authHeaders() {
+      const t = localStorage.getItem('user_caption_token') || '';
+      return { 'X-User-Token': t };
+    }
+
+    function pillGradientCss(colors) {
+      const list = (colors && colors.length) ? colors : ['#FF5F6D', '#FFC371'];
+      if (list.length === 1) return list[0];
+      return `linear-gradient(135deg, ${list.join(', ')})`;
+    }
+
+    function renderPresets() {
+      const bar = document.getElementById('presets-bar');
+      bar.innerHTML = PRESETS.map((p, idx) =>
+        `<button type="button" class="swatch" title="Mẫu ${idx+1}" style="background: linear-gradient(135deg, ${p[0]}, ${p[1]});" onclick="applyPreset(${idx})"></button>`
+      ).join('');
+    }
+
+    function applyPreset(idx) {
+      const [c1, c2, tc] = PRESETS[idx];
+      document.getElementById('bg-mode').value = '2';
+      onBgModeChange();
+      syncHex('c1', c1);
+      syncHex('c2', c2);
+      syncHex('tc', tc);
+    }
+
+    function onBgModeChange() {
+      const mode = document.getElementById('bg-mode').value;
+      document.getElementById('c2-wrap').style.display = (mode === '2' || mode === '3') ? 'block' : 'none';
+      document.getElementById('c3-wrap').style.display = (mode === '3') ? 'block' : 'none';
+      updatePreview();
+    }
+
+    function syncHex(prefix, val) {
+      const up = String(val || '').toUpperCase();
+      document.getElementById(prefix + '-hex').value = up;
+      if (/^#[0-9A-F]{6}$/i.test(up)) {
+        document.getElementById(prefix + '-picker').value = up;
+      }
+      updatePreview();
+    }
+
+    function syncPicker(prefix, val) {
+      let s = String(val || '').trim();
+      if (s && !s.startsWith('#')) s = '#' + s;
+      if (/^#[0-9A-Fa-f]{6}$/.test(s)) {
+        document.getElementById(prefix + '-picker').value = s;
+      }
+      updatePreview();
+    }
+
+    function pickEmoji(em) {
+      document.getElementById('cap-emoji').value = em;
+      updatePreview();
+    }
+
+    function pickTextColor(hex) {
+      syncHex('tc', hex);
+    }
+
+    function collectBgColors() {
+      const mode = document.getElementById('bg-mode').value;
+      const c1 = document.getElementById('c1-hex').value.trim();
+      const c2 = document.getElementById('c2-hex').value.trim();
+      const c3 = document.getElementById('c3-hex').value.trim();
+      if (mode === '1') return [c1];
+      if (mode === '3') return [c1, c2, c3];
+      return [c1, c2];
+    }
+
+    function updatePreview() {
+      const txt = document.getElementById('cap-text').value;
+      const emoji = document.getElementById('cap-emoji').value.trim();
+      const tc = document.getElementById('tc-hex').value.trim() || '#FFFFFF';
+      const colors = collectBgColors();
+
+      document.getElementById('char-count').innerText = txt.length;
+      const pill = document.getElementById('live-pill');
+      pill.style.background = pillGradientCss(colors);
+      pill.style.color = tc;
+      const emEl = document.getElementById('prev-emoji');
+      emEl.textContent = emoji;
+      emEl.style.display = emoji ? 'inline' : 'none';
+      document.getElementById('prev-text').textContent = txt.trim() || 'Cap màu của bạn';
+    }
+
+    async function loadMyIp() {
+      try {
+        const res = await fetch('/api/user-captions/my-ip');
+        const data = await res.json();
+        document.getElementById('detected-ip').textContent = data.ip || 'Không rõ';
+      } catch {
+        document.getElementById('detected-ip').textContent = 'Không rõ';
+      }
+    }
+
+    async function doLogin(e) {
+      e.preventDefault();
+      const target = document.getElementById('login-target').value.trim();
+      const btn = document.getElementById('btn-login');
+      const box = document.getElementById('login-msg');
+      btn.disabled = true;
+      box.style.display = 'none';
+      try {
+        const res = await fetch('/api/user-captions/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ target })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          localStorage.setItem('user_caption_token', data.token);
+          showDash(data);
+        } else {
+          box.className = 'msg msg-err';
+          box.style.display = 'block';
+          box.textContent = '❌ ' + (data.detail || 'Đăng nhập thất bại!');
+        }
+      } catch (err) {
+        box.className = 'msg msg-err';
+        box.style.display = 'block';
+        box.textContent = '❌ Lỗi: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function doLogout() {
+      await fetch('/api/user-captions/logout', { method: 'POST', headers: authHeaders(), credentials: 'include' }).catch(() => {});
+      localStorage.removeItem('user_caption_token');
+      document.getElementById('dash-view').style.display = 'none';
+      document.getElementById('login-view').style.display = 'block';
+      loadMyIp();
+    }
+
+    function showDash(info) {
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('dash-view').style.display = 'block';
+      document.getElementById('user-title').textContent = 'Cap màu: @' + (info.username || 'bạn');
+      document.getElementById('user-meta').textContent = '🔒 IP xác thực riêng tư: ' + (info.bound_ip || '');
+      loadCaptions();
+    }
+
+    async function loadCaptions() {
+      const res = await fetch('/api/user-captions/list', { headers: authHeaders(), credentials: 'include' });
+      if (!res.ok) {
+        localStorage.removeItem('user_caption_token');
+        document.getElementById('dash-view').style.display = 'none';
+        document.getElementById('login-view').style.display = 'block';
+        return;
+      }
+      const data = await res.json();
+      document.getElementById('user-title').textContent = 'Cap màu: @' + (data.username || 'bạn');
+      document.getElementById('user-meta').textContent = '🔒 IP xác thực riêng tư: ' + (data.bound_ip || '');
+      cachedCaptions = data.captions || [];
+      document.getElementById('cap-count').textContent = cachedCaptions.length;
+
+      const grid = document.getElementById('captions-grid');
+      if (!cachedCaptions.length) {
+        grid.innerHTML = '<p style="color: var(--muted); grid-column: 1/-1; font-size: 13.5px;">Bạn chưa tạo cap màu riêng nào.</p>';
+        return;
+      }
+
+      grid.innerHTML = cachedCaptions.map((c, idx) => {
+        const bg = pillGradientCss(c.bg_colors);
+        const tc = escHtml(c.text_color || '#FFFFFF');
+        const emojiHtml = c.emoji ? `<span>${escHtml(c.emoji)}</span>` : '';
+        return `
+          <div class="cap-item">
+            <div style="display:flex; justify-content:center; padding:10px 4px;">
+              <div class="locket-pill" style="background: ${escHtml(bg)}; color: ${tc}; font-size:14px; padding:8px 14px;">
+                ${emojiHtml}<span>${escHtml(c.text)}</span>
+              </div>
+            </div>
+            <div class="cap-meta">
+              <span>${c.max_lines >= 2 ? '2 dòng' : '1 dòng'} • ${escHtml((c.bg_colors || []).join(' → '))}</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm btn-edit" onclick="startEdit(${idx})"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" class="btn btn-sm btn-del" onclick="deleteCaption('${escHtml(c.id)}')"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startEdit(idx) {
+      const c = cachedCaptions[idx];
+      if (!c) return;
+      document.getElementById('edit-cap-id').value = c.id;
+      document.getElementById('cap-text').value = c.text || '';
+      document.getElementById('cap-emoji').value = c.emoji || '';
+      document.getElementById('cap-lines').value = String(c.max_lines >= 2 ? 2 : 1);
+      const cols = c.bg_colors || ['#FF5F6D', '#FFC371'];
+      document.getElementById('bg-mode').value = String(Math.min(3, Math.max(1, cols.length)));
+      onBgModeChange();
+      if (cols[0]) syncHex('c1', cols[0]);
+      if (cols[1]) syncHex('c2', cols[1]);
+      if (cols[2]) syncHex('c3', cols[2]);
+      syncHex('tc', c.text_color || '#FFFFFF');
+
+      document.getElementById('form-heading').innerHTML = '<i class="fa-solid fa-pen" style="color: var(--gold);"></i> Chỉnh Sửa Cap Màu Riêng';
+      document.getElementById('btn-save').innerHTML = '<i class="fa-solid fa-check"></i> Lưu Cap Màu';
+      document.getElementById('btn-cancel-edit').style.display = 'inline-flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetEditor() {
+      document.getElementById('edit-cap-id').value = '';
+      document.getElementById('cap-text').value = '';
+      document.getElementById('cap-emoji').value = '✨';
+      document.getElementById('cap-lines').value = '1';
+      document.getElementById('form-heading').innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" style="color: var(--gold);"></i> Tạo Cap Màu Mới Cho Tài Khoản';
+      document.getElementById('btn-save').innerHTML = '<i class="fa-solid fa-plus"></i> Thêm Cap Màu Riêng';
+      document.getElementById('btn-cancel-edit').style.display = 'none';
+      updatePreview();
+    }
+
+    async function saveCaption(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-cap-id').value.trim();
+      const text = document.getElementById('cap-text').value.trim();
+      const emoji = document.getElementById('cap-emoji').value.trim();
+      const bg_colors = collectBgColors();
+      const text_color = document.getElementById('tc-hex').value.trim() || '#FFFFFF';
+      const max_lines = parseInt(document.getElementById('cap-lines').value, 10) || 1;
+      const btn = document.getElementById('btn-save');
+      const box = document.getElementById('save-msg');
+      btn.disabled = true;
+      box.style.display = 'none';
+
+      const endpoint = editId ? '/api/user-captions/update' : '/api/user-captions/create';
+      const payload = editId
+        ? { caption_id: editId, text, emoji, bg_colors, text_color, max_lines }
+        : { text, emoji, bg_colors, text_color, max_lines };
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          box.className = 'msg msg-ok';
+          box.style.display = 'block';
+          box.textContent = '✅ ' + (data.message || 'Đã lưu!') + ' Đóng hẳn Locket mở lại để thấy trong mục "Cap Riêng Của Bạn 🎨".';
+          resetEditor();
+          loadCaptions();
+        } else {
+          box.className = 'msg msg-err';
+          box.style.display = 'block';
+          box.textContent = '❌ ' + (data.detail || 'Không thể lưu cap màu!');
+        }
+      } catch (err) {
+        box.className = 'msg msg-err';
+        box.style.display = 'block';
+        box.textContent = '❌ Lỗi: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteCaption(id) {
+      if (!confirm('Xóa cap màu riêng này khỏi tài khoản của bạn?')) return;
+      const res = await fetch('/api/user-captions/delete', {
+        method: 'POST',
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ caption_id: id })
+      });
+      if (res.ok) loadCaptions();
+    }
+
+    renderPresets();
+    updatePreview();
+    loadMyIp();
+    if (localStorage.getItem('user_caption_token')) {
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('dash-view').style.display = 'block';
+      loadCaptions();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+certs/*.key
+certs/*.crt
+certs/backup_*/
+users_db.json
+ctv_db.json
+orders_db.json
+kira_tokens.json
+locket_sessions.json
+*.log
+*.zip

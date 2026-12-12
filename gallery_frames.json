@@ -1,0 +1,697 @@
+{
+  "frames": [
+    {
+      "id": "frame_khung_space_galaxy",
+      "name": "Vũ Trụ Galaxy & Phi Hành Gia",
+      "file": "frame_khung_space_galaxy.webp",
+      "category": "Aesthetic & Y2K",
+      "is_default": false
+    },
+    {
+      "id": "frame_khung_vintage_travel",
+      "name": "Du Lịch Châu Âu & Tàu Điện Cổ",
+      "file": "frame_khung_vintage_travel.webp",
+      "category": "Cổ điển & Film",
+      "is_default": false
+    },
+    {
+      "id": "frame_khung_autumn_fox",
+      "name": "Rừng Thu & Cáo Nhỏ",
+      "file": "frame_khung_autumn_fox.webp",
+      "category": "Bốn Mùa & Thiên Nhiên",
+      "is_default": false
+    },
+    {
+      "id": "frame_khung_tropical_beach",
+      "name": "Biển Hè & Ván Lướt Sóng",
+      "file": "frame_khung_tropical_beach.webp",
+      "category": "Bốn Mùa & Thiên Nhiên",
+      "is_default": false
+    },
+    {
+      "id": "frame_khung_spring_garden",
+      "name": "Vườn Hoa & Bướm Xuân",
+      "file": "frame_khung_spring_garden.webp",
+      "category": "Bốn Mùa & Thiên Nhiên",
+      "is_default": false
+    },
+    {
+      "id": "frame_khung_winter_snow",
+      "name": "Mùa Đông & Tuyết Trắng",
+      "file": "frame_khung_winter_snow.webp",
+      "category": "Bốn Mùa & Thiên Nhiên",
+      "is_default": false
+    },
+    {
+      "id": "frame_khung_heart_bunny_angel",
+      "name": "Trái Tim Thỏ & Cánh Thiên Thần",
+      "file": "frame_khung_heart_bunny_angel.webp",
+      "category": "Hot & Dễ Thương",
+      "is_default": false
+    },
+    {
+      "id": "frame_khung_sanrio_pastel_dream",
+      "name": "Sanrio Pastel Băng Dính Sao",
+      "file": "frame_khung_sanrio_pastel_dream.webp",
+      "category": "Sanrio & Hoạt Hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_khung_kitty_polkadot_pink",
+      "name": "Hello Kitty Váy Chấm Bi Hồng",
+      "file": "frame_khung_kitty_polkadot_pink.webp",
+      "category": "Sanrio & Hoạt Hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_khung_baby_bear_lace_pink",
+      "name": "Gấu Nhỏ Ruy Băng Ren Hồng",
+      "file": "frame_khung_baby_bear_lace_pink.webp",
+      "category": "Hot & Dễ Thương",
+      "is_default": false
+    },
+    {
+      "id": "frame_khung_cinnamoroll_blue_gingham",
+      "name": "Cinnamoroll Ren Caro Xanh",
+      "file": "frame_khung_cinnamoroll_blue_gingham.webp",
+      "category": "Sanrio & Hoạt Hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_nodns_kawaii_space",
+      "name": "Kawaii Space-Themed Boys",
+      "file": "frame_nodns_kawaii_space.png",
+      "category": "Hoạt hình & Sticker",
+      "is_default": false
+    },
+    {
+      "id": "frame_nodns_shinchan_rainbow",
+      "name": "Shin-chan Cầu Vồng Cute",
+      "file": "frame_nodns_shinchan_rainbow.png",
+      "category": "Hoạt hình & Sticker",
+      "is_default": false
+    },
+    {
+      "id": "frame_nodns_hellokitty_shinchan",
+      "name": "Khung Pastel Hello Kitty & Shin-chan",
+      "file": "frame_nodns_hellokitty_shinchan.png",
+      "category": "Hoạt hình & Sticker",
+      "is_default": false
+    },
+    {
+      "id": "frame_nodns_cute_bunny_cat",
+      "name": "Thỏ Trắng & Mèo Dễ Thương",
+      "file": "frame_nodns_cute_bunny_cat.png",
+      "category": "Dễ thương & Tình bạn",
+      "is_default": false
+    },
+    {
+      "id": "frame_nodns_y2k_stars",
+      "name": "Y2K Sparkling Stars Aesthetic",
+      "file": "frame_nodns_y2k_stars.png",
+      "category": "Aesthetic & Y2K",
+      "is_default": false
+    },
+    {
+      "id": "frame_nodns_retro_aesthetic",
+      "name": "Khung Ký Ức Cổ Điển Nghệ Thuật",
+      "file": "frame_nodns_retro_aesthetic.png",
+      "category": "Aesthetic & Y2K",
+      "is_default": false
+    },
+    {
+      "id": "frame_nodns_film_strip",
+      "name": "Cuộn Phim Điện Ảnh Locket",
+      "file": "frame_nodns_film_strip.png",
+      "category": "Cổ điển & Film",
+      "is_default": false
+    },
+    {
+      "id": "frame_polaroid",
+      "name": "Polaroid Cổ Điển",
+      "file": "khung_polaroid.png",
+      "category": "Cổ điển & Film",
+      "is_default": true
+    },
+    {
+      "id": "frame_vintage_film",
+      "name": "Cuộn Phim Vintage 35mm",
+      "file": "khung_vintage_film.png",
+      "category": "Cổ điển & Film",
+      "is_default": false
+    },
+    {
+      "id": "frame_cute_hearts",
+      "name": "Trái Tim Dễ Thương",
+      "file": "khung_cute_hearts.png",
+      "category": "Dễ thương & Tình bạn",
+      "is_default": false
+    },
+    {
+      "id": "frame_y2k_cyber",
+      "name": "Y2K Cyberpunk Futuristic",
+      "file": "khung_y2k_cyber.png",
+      "category": "Aesthetic & Y2K",
+      "is_default": false
+    },
+    {
+      "id": "frame_doraemon",
+      "name": "Doraemon & Bạn Bè Tuổi Thơ",
+      "file": "khung_doraemon_shinchan_kitty.png",
+      "category": "Hoạt hình & Sticker",
+      "is_default": false
+    },
+    {
+      "id": "frame_killua_1793908565754",
+      "name": "Killua",
+      "file": "frame_killua_1793908565754.webp",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_shin_v4_1793908463397",
+      "name": "Shin v4",
+      "file": "frame_shin_v4_1793908463397.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_shin_v3_1793908429074",
+      "name": "Shin v3",
+      "file": "frame_shin_v3_1793908429074.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_shin_v__hello_kitty_1793908354535",
+      "name": "Shin và Hello kitty",
+      "file": "frame_shin_v__hello_kitty_1793908354535.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_hello_kitty_v3_1793908277967",
+      "name": "Hello kitty v3",
+      "file": "frame_hello_kitty_v3_1793908277967.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_doraemon_1793908217354",
+      "name": "Doraemon",
+      "file": "frame_doraemon_1793908217354.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_s__th____ng_y_u_1793908148596",
+      "name": "Sở thú đáng yêu",
+      "file": "frame_s__th____ng_y_u_1793908148596.webp",
+      "category": "Dễ thương & Hoạt hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_dragon_ball_1793908073552",
+      "name": "Dragon ball",
+      "file": "frame_dragon_ball_1793908073552.webp",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_heo_h_ng_1793907985477",
+      "name": "Heo hồng",
+      "file": "frame_heo_h_ng_1793907985477.webp",
+      "category": "Dễ thương & Hoạt hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_masha_1793889392732",
+      "name": "Masha",
+      "file": "frame_masha_1793889392732.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_melody_1793888473304",
+      "name": "Melody",
+      "file": "frame_melody_1793888473304.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_c_o_m_a_thu_1793790480849",
+      "name": "Cáo mùa thu",
+      "file": "frame_c_o_m_a_thu_1793790480849.webp",
+      "category": "Dễ thương & Hoạt hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_g_u_n_u_1793788971693",
+      "name": "Gấu nâu",
+      "file": "frame_g_u_n_u_1793788971693.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_th__tr_ng_1793788697209",
+      "name": "Thỏ trắng",
+      "file": "frame_th__tr_ng_1793788697209.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_sukuna_1793763789604",
+      "name": "Sukuna",
+      "file": "frame_sukuna_1793763789604.webp",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_v_t_con_1793762744282",
+      "name": "Vịt con",
+      "file": "frame_v_t_con_1793762744282.webp",
+      "category": "Dễ thương & Hoạt hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_g_u_1793762579053",
+      "name": "Gấu",
+      "file": "frame_g_u_1793762579053.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_b__kh__1793762497265",
+      "name": "Bá khí",
+      "file": "frame_b__kh__1793762497265.webp",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_shin_1793762381190",
+      "name": "Shin v2",
+      "file": "frame_shin_1793762381190.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_conan_1793762336423",
+      "name": "Conan",
+      "file": "frame_conan_1793762336423.webp",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_hello_kitty_v2_1793762296092",
+      "name": "Hello kitty v2",
+      "file": "frame_hello_kitty_v2_1793762296092.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_hello_kitty_v1_1793762265660",
+      "name": "Hello kitty v1",
+      "file": "frame_hello_kitty_v1_1793762265660.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_ng_y_ph__n__vi_t_nam_1793762182526",
+      "name": "Ngày phụ Nữ Việt Nam",
+      "file": "frame_ng_y_ph__n__vi_t_nam_1793762182526.png",
+      "category": "Lễ hội & Sự kiện",
+      "is_default": false
+    },
+    {
+      "id": "frame_shin_1793760861274",
+      "name": "Shin",
+      "file": "frame_shin_1793760861274.webp",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_killua_zoldyck",
+      "name": "Killua Zoldyck Anime",
+      "file": "frame_killua_zoldyck.png",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_cute_teddy_bear",
+      "name": "Gấu Teddy Dễ Thương",
+      "file": "frame_cute_teddy_bear.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_shin_chan_chocobi",
+      "name": "Shin Bút Chì Chocobi",
+      "file": "frame_shin_chan_chocobi.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_sweet_bunny_rabbit",
+      "name": "Thỏ Trắng Ngọt Ngào",
+      "file": "frame_sweet_bunny_rabbit.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_easter_egg_sweets",
+      "name": "Trứng Phục Sinh & Kẹo Ngọt",
+      "file": "frame_easter_egg_sweets.png",
+      "category": "Lễ hội & Sự kiện",
+      "is_default": false
+    },
+    {
+      "id": "frame_love_yourself",
+      "name": "Hãy Yêu Bản Thân",
+      "file": "frame_love_yourself.png",
+      "category": "Dễ thương & Hoạt hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_galaxy_night_sky",
+      "name": "Dải Ngân Hà Đêm",
+      "file": "frame_galaxy_night_sky.png",
+      "category": "Sang trọng & Thần tượng",
+      "is_default": false
+    },
+    {
+      "id": "frame_conan_detective",
+      "name": "Thám Tử Conan",
+      "file": "frame_conan_detective.png",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_celebration_balloons",
+      "name": "Bóng Bay Lễ Hội",
+      "file": "frame_celebration_balloons.png",
+      "category": "Lễ hội & Sự kiện",
+      "is_default": false
+    },
+    {
+      "id": "frame_twilight_stars",
+      "name": "Sao Chạng Vạng",
+      "file": "frame_twilight_stars.png",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_lotso_bear",
+      "name": "Gấu Dâu Lotso",
+      "file": "frame_lotso_bear.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_inferno_flame",
+      "name": "Ngọn Lửa Inferno",
+      "file": "frame_inferno_flame.png",
+      "category": "Dễ thương & Hoạt hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_pink_polka_dots",
+      "name": "Nơ Hồng Chấm Bi",
+      "file": "frame_pink_polka_dots.png",
+      "category": "Dễ thương & Hoạt hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_pastel_kitten",
+      "name": "Mèo Con Pastel",
+      "file": "frame_pastel_kitten.png",
+      "category": "Dễ thương & Hoạt hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_cr7_ronaldo",
+      "name": "Cristiano Ronaldo CR7",
+      "file": "frame_cr7_ronaldo.png",
+      "category": "Sang trọng & Thần tượng",
+      "is_default": false
+    },
+    {
+      "id": "frame_manga_lightning_power",
+      "name": "Bá Khí Sấm Sét",
+      "file": "frame_manga_lightning_power.png",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_sao_kirito_asuna_pastel",
+      "name": "SAO Kirito & Asuna Pastel",
+      "file": "frame_sao_kirito_asuna_pastel.png",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_pompompurin_golden",
+      "name": "Pompompurin Vàng Dễ Thương",
+      "file": "frame_pompompurin_golden.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_chiikawa_white_friends",
+      "name": "Chiikawa & Những Người Bạn",
+      "file": "frame_chiikawa_white_friends.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_halloween_pumpkin_night",
+      "name": "Halloween Bí Ngô Dạ Tiệc",
+      "file": "frame_halloween_pumpkin_night.png",
+      "category": "Lễ hội & Sự kiện",
+      "is_default": false
+    },
+    {
+      "id": "frame_kuromi_purple_star",
+      "name": "Kuromi Tím Cá Tính",
+      "file": "frame_kuromi_purple_star.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_keroppi_green_lily",
+      "name": "Keroppi Ếch Xanh Vui Nhộn",
+      "file": "frame_keroppi_green_lily.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_pochacco_blue_sky",
+      "name": "Pochacco Chó Đốm Xanh",
+      "file": "frame_pochacco_blue_sky.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_hachiware_blue_cat",
+      "name": "Hachiware Xanh Lam Chiikawa",
+      "file": "frame_hachiware_blue_cat.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_conan_kaito_kid_night",
+      "name": "Conan & Kaito Kid",
+      "file": "frame_conan_kaito_kid_night.png",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_doraemon_nobita_friends",
+      "name": "Doraemon & Đội Bạn Tuổi Thơ",
+      "file": "frame_doraemon_nobita_friends.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_kuromi_halloween_witch",
+      "name": "Kuromi Phù Thủy Halloween",
+      "file": "frame_kuromi_halloween_witch.png",
+      "category": "Lễ hội & Sự kiện",
+      "is_default": false
+    },
+    {
+      "id": "frame_shin_chan_expressions",
+      "name": "Shin Biểu Cảm Vui Nhộn",
+      "file": "frame_shin_chan_expressions.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_keroppi_lotus_pond",
+      "name": "Keroppi Vườn Sen Xanh",
+      "file": "frame_keroppi_lotus_pond.png",
+      "category": "Dễ thương & Hoạt hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_demon_slayer_tanjiro_nezuko",
+      "name": "Kimetsu Tanjiro & Nezuko",
+      "file": "frame_demon_slayer_tanjiro_nezuko.png",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_cinnamoroll_pastel_clouds",
+      "name": "Cinnamoroll Mây Trời Pastel",
+      "file": "frame_cinnamoroll_pastel_clouds.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_gojo_satoru_limitless",
+      "name": "Gojo Satoru Vô Hạ Hạn",
+      "file": "frame_gojo_satoru_limitless.png",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_usagi_chiikawa_yaha",
+      "name": "Thỏ Vàng Usagi Chiikawa",
+      "file": "frame_usagi_chiikawa_yaha.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_sao_kirito_asuna_duel",
+      "name": "SAO Song Kiếm Hợp Bích",
+      "file": "frame_sao_kirito_asuna_duel.png",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_zenitsu_thunder_clap",
+      "name": "Zenitsu Hơi Thở Của Sấm",
+      "file": "frame_zenitsu_thunder_clap.png",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_one_piece_luffy_gear5",
+      "name": "Luffy Gear 5 One Piece",
+      "file": "frame_one_piece_luffy_gear5.png",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_pororo_penguin_friends",
+      "name": "Pororo & Những Người Bạn",
+      "file": "frame_pororo_penguin_friends.png",
+      "category": "Dễ thương & Hoạt hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_sanrio_all_stars_wreath",
+      "name": "Sanrio All Stars Hội Ngộ",
+      "file": "frame_sanrio_all_stars_wreath.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_doraemon_golden_bell",
+      "name": "Doraemon Chuông Vàng",
+      "file": "frame_doraemon_golden_bell.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_kitty_kuromi_strawberry_pink",
+      "name": "Kitty & Kuromi Dâu Hồng",
+      "file": "frame_kitty_kuromi_strawberry_pink.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_cinnamoroll_blue_ribbon",
+      "name": "Cinnamoroll Nơ Xanh Biển",
+      "file": "frame_cinnamoroll_blue_ribbon.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_pompompurin_joyful_yellow",
+      "name": "Pompompurin Vàng Tươi",
+      "file": "frame_pompompurin_joyful_yellow.png",
+      "category": "Dễ thương & Hoạt hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_smurfs_mushroom_village",
+      "name": "Xì Trum Làng Nấm Đỏ",
+      "file": "frame_smurfs_mushroom_village.png",
+      "category": "Dễ thương & Hoạt hình",
+      "is_default": false
+    },
+    {
+      "id": "frame_merry_christmas_santa_bells",
+      "name": "Giáng Sinh Noel Ấm Áp",
+      "file": "frame_merry_christmas_santa_bells.png",
+      "category": "Lễ hội & Sự kiện",
+      "is_default": false
+    },
+    {
+      "id": "frame_chiikawa_starlight_party",
+      "name": "Chiikawa Dạ Tiệc Ánh Sao",
+      "file": "frame_chiikawa_starlight_party.png",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_usagi_carrot_crown",
+      "name": "Usagi Hoàng Gia Cà Rốt",
+      "file": "frame_usagi_carrot_crown.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_shin_chan_sunny_yellow",
+      "name": "Shin Cậu Bé Bút Chì Nắng Vàng",
+      "file": "frame_shin_chan_sunny_yellow.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_sanrio_pastel_candy_ribbon",
+      "name": "Sanrio Dải Lụa Kẹo Ngọt",
+      "file": "frame_sanrio_pastel_candy_ribbon.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_bear_bunny_boba_good_day",
+      "name": "Gấu & Thỏ Trà Sữa Trân Châu",
+      "file": "frame_bear_bunny_boba_good_day.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_one_piece_straw_hat_crew",
+      "name": "Băng Hải Tặc Mũ Rơm One Piece",
+      "file": "frame_one_piece_straw_hat_crew.png",
+      "category": "Anime & Bá khí",
+      "is_default": false
+    },
+    {
+      "id": "frame_winter_bear_puppy_snow",
+      "name": "Gấu Bắc Cực & Chó Tuyết",
+      "file": "frame_winter_bear_puppy_snow.png",
+      "category": "Dễ thương & Sanrio",
+      "is_default": false
+    },
+    {
+      "id": "frame_grizzy_and_the_lemmings",
+      "name": "Grizzy & Bầy Chuột Lemmings",
+      "file": "frame_grizzy_and_the_lemmings.png",
+      "category": "Dễ thương & Hoạt hình",
+      "is_default": false
+    }
+  ]
+}

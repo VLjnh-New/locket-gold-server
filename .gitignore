@@ -10,6 +10,7 @@ certs/*.srl
 certs/backup_*/
 locket_sessions.json
 kira_tokens.json
+ctv_db.json
 .env
 
 # File tạm

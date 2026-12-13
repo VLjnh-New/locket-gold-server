@@ -8,7 +8,18 @@ git push
 git config --global alias.qp '!git add . && git commit -m "$(date +"%Y-%m-%d %H:%M:%S") gpussh" && git push'
 git qp
 
+
+
+
 VPS:
+
+
+cd ~/Documents/Server-LocketGold
+chmod 400 doh-server.pem
+ssh -i doh-server.pem ubuntu@locket-gold.tuquangnam.id.vn
+
+
+
 cd ~/LOCKET-GOLD-PTB-FULL
 git pull
 sudo systemctl restart locket

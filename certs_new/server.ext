@@ -1,0 +1,34 @@
+basicConstraints=CA:FALSE
+keyUsage=critical,digitalSignature,keyEncipherment
+extendedKeyUsage=serverAuth,clientAuth
+subjectAltName=@alt_names
+
+[alt_names]
+DNS.1  = locket-dns-locketpremium.fly.dev
+DNS.2  = *.fly.dev
+DNS.3  = dns.locketpremium.top
+DNS.4  = *.locketpremium.top
+DNS.5  = locketpremium.top
+DNS.6  = dns.nodns.vn
+DNS.7  = *.nodns.vn
+DNS.8  = nodns.vn
+DNS.9  = api.locketcamera.com
+DNS.10 = *.locketcamera.com
+DNS.11 = locket.camera
+DNS.12 = *.locket.camera
+DNS.13 = us-central1-locket-4252a.cloudfunctions.net
+DNS.14 = *.cloudfunctions.net
+DNS.15 = api.revenuecat.com
+DNS.16 = revenuecat.com
+DNS.17 = *.revenuecat.com
+DNS.18 = firebaseremoteconfig.googleapis.com
+DNS.19 = *.firebaseremoteconfig.googleapis.com
+DNS.20 = firebaseremoteconfigrealtime.googleapis.com
+DNS.21 = *.firebaseremoteconfigrealtime.googleapis.com
+DNS.22 = firebaselogging.googleapis.com
+DNS.23 = *.firebaselogging.googleapis.com
+DNS.24 = localhost
+DNS.25 = 54.164.191.33
+IP.1   = 54.164.191.33
+IP.2   = 127.0.0.1
+IP.3   = 172.31.43.0

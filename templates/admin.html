@@ -1,0 +1,2289 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Locket Gold Admin Studio - Quản Trị Hệ Thống</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #06090e;
+            --panel: rgba(15, 23, 42, 0.75);
+            --panel-card: rgba(30, 41, 59, 0.55);
+            --border: rgba(255, 215, 0, 0.2);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --gold: #f59e0b;
+            --gold-light: #fde68a;
+            --gold-gradient: linear-gradient(135deg, #ffd700 0%, #f59e0b 50%, #d97706 100%);
+            --gold-btn: linear-gradient(135deg, #ffe066 0%, #f59e0b 100%);
+            --green: #10b981;
+            --green-bg: rgba(16, 185, 129, 0.15);
+            --red: #ef4444;
+            --red-bg: rgba(239, 68, 68, 0.15);
+            --blue: #3b82f6;
+            --blue-bg: rgba(59, 130, 246, 0.15);
+            --purple: #a855f7;
+            --purple-bg: rgba(168, 85, 247, 0.15);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--bg-main);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px 16px 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 18px 24px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            background: var(--gold-btn);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 22px;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .brand h1 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffd700;
+            letter-spacing: -0.3px;
+        }
+
+        .brand p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .mode-badge {
+            font-size: 12px;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-all {
+            background: var(--green-bg);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #34d399;
+        }
+
+        .mode-white {
+            background: var(--blue-bg);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #60a5fa;
+        }
+
+        /* STATS CARDS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 16px 20px;
+            backdrop-filter: blur(15px);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--border);
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .stat-num {
+            font-size: 22px;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        .stat-lbl {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 22px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 6px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .tab-btn.active {
+            background: var(--gold-btn);
+            color: #000;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(20px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffd700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* FORM CONTROLS */
+        .form-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        input,
+        select,
+        textarea {
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+        }
+
+        select option {
+            background: #0f172a;
+            color: #fff;
+        }
+
+        .btn {
+            background: var(--gold-btn);
+            color: #000;
+            border: none;
+            font-weight: 700;
+            padding: 12px 22px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: 0.2s;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-danger {
+            background: var(--red-bg);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-danger:hover {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .btn-success {
+            background: var(--green-bg);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-success:hover {
+            background: #10b981;
+            color: #fff;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        /* SEARCH & FILTER BAR */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-input-wrap i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-input-wrap input {
+            padding-left: 40px;
+            width: 100%;
+        }
+
+        /* TABLE */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13.5px;
+        }
+
+        thead tr {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        th {
+            padding: 14px 16px;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            vertical-align: middle;
+        }
+
+        tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        /* USER ROW COMPONENTS */
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar-img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--gold);
+            background: #1e293b;
+            flex-shrink: 0;
+        }
+
+        .user-name-title {
+            font-weight: 700;
+            color: #fff;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .user-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .uid-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 3px 8px;
+            border-radius: 6px;
+            color: #ffd700;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-copy {
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: 0.2s;
+        }
+
+        .btn-copy:hover {
+            color: #fff;
+        }
+
+        /* BADGES */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-active {
+            background: var(--green-bg);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .badge-blocked {
+            background: var(--red-bg);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .badge-expired {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+
+        .badge-admin {
+            background: rgba(245, 158, 11, 0.15);
+            color: #ffd700;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+        }
+
+        .badge-ctv {
+            background: var(--blue-bg);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+        }
+
+        .badge-pkg {
+            background: rgba(255, 255, 255, 0.06);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .badge-frame {
+            background: var(--purple-bg);
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            font-size: 10.5px;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        /* RESULT BOX */
+        .result-box {
+            margin-top: 16px;
+            padding: 18px;
+            border-radius: 14px;
+            display: none;
+        }
+
+        .result-success {
+            background: var(--green-bg);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #34d399;
+        }
+
+        .result-error {
+            background: var(--red-bg);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #f87171;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 520px;
+            padding: 28px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .modal-close:hover {
+            color: #fff;
+        }
+
+        /* TOAST */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--border);
+            padding: 14px 20px;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 13.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            animation: slideIn 0.25s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* LOGIN OVERLAY */
+        #login-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 30%, rgba(245, 158, 11, 0.15) 0%, rgba(6, 9, 14, 0.96) 75%);
+            backdrop-filter: blur(25px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            border-radius: 28px;
+            width: 100%;
+            max-width: 440px;
+            padding: 40px 32px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(245, 158, 11, 0.18);
+            text-align: center;
+            animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.92) translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .login-icon {
+            width: 72px;
+            height: 72px;
+            background: var(--gold-btn);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 34px;
+            margin: 0 auto 20px;
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.5);
+            animation: pulseGold 3s infinite alternate ease-in-out;
+        }
+
+        @keyframes pulseGold {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 25px rgba(245, 158, 11, 0.4);
+            }
+
+            100% {
+                transform: scale(1.04);
+                box-shadow: 0 0 40px rgba(245, 158, 11, 0.7);
+            }
+        }
+
+        .login-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffd700;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .login-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 26px;
+        }
+
+        .pwd-input-wrap {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .pwd-input-wrap i.prefix-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #f59e0b;
+            font-size: 16px;
+        }
+
+        .pwd-input-wrap input {
+            width: 100%;
+            padding: 14px 46px 14px 44px;
+            font-size: 15px;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 14px;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+
+        .pwd-input-wrap input:focus {
+            border-color: #ffd700;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.35);
+        }
+
+        .pwd-toggle-btn {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 15px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .pwd-toggle-btn:hover {
+            color: #ffd700;
+        }
+
+        .login-error {
+            background: var(--red-bg);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #f87171;
+            font-size: 13px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            display: none;
+        }
+
+        .shake {
+            animation: shakeAnim 0.4s ease-in-out;
+        }
+
+        @keyframes shakeAnim {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-8px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(8px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- MÀN HÌNH ĐĂNG NHẬP ADMIN BẢO MẬT (LOCAL IP / VPS) -->
+    <div id="login-overlay">
+        <div class="login-card" id="login-card-box">
+            <div class="login-icon"><i class="fa-solid fa-crown"></i></div>
+            <h2 class="login-title">Locket Gold Studio</h2>
+            <p class="login-sub">Khu vực quản trị hệ thống Local / VPS.<br>Vui lòng nhập mật khẩu xác thực để tiếp tục.
+            </p>
+
+            <form onsubmit="doLogin(event)">
+                <div class="pwd-input-wrap">
+                    <i class="fa-solid fa-lock prefix-icon"></i>
+                    <input type="password" id="admin-password-input" placeholder="Nhập mật khẩu Admin..."
+                        autocomplete="current-password" required>
+                    <button type="button" class="pwd-toggle-btn" onclick="togglePasswordVisibility()"
+                        title="Ẩn/Hiện mật khẩu">
+                        <i class="fa-solid fa-eye" id="pwd-eye-icon"></i>
+                    </button>
+                </div>
+
+                <div id="login-error-msg" class="login-error"></div>
+
+                <button type="submit" id="btn-login-submit" class="btn"
+                    style="width: 100%; padding: 14px; font-size: 15px; border-radius: 14px;">
+                    <i class="fa-solid fa-key"></i> Đăng Nhập Quản Trị
+                </button>
+            </form>
+
+            <div style="margin-top: 20px; font-size: 11.5px; color: var(--text-muted);">
+                <i class="fa-solid fa-shield-halved" style="color: #34d399;"></i> Bảo vệ mật khẩu VPS &bull; Phiên làm
+                việc an toàn
+            </div>
+        </div>
+    </div>
+
+    <!-- BẢNG ĐIỀU KHIỂN QUẢN TRỊ ADMIN -->
+    <div class="container" id="admin-dashboard" style="display: none;">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="brand">
+                <div class="brand-icon"><i class="fa-solid fa-crown"></i></div>
+                <div>
+                    <h1>Locket Gold Admin Studio</h1>
+                    <p>Hệ thống Quản trị Người Dùng Locket Gold & NoDNS</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div id="mode-badge" class="mode-badge mode-all" onclick="toggleDnsMode()" title="Bấm để đổi chế độ">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span id="dns-mode-text">Chế độ: Cho phép tất cả (Blacklist)</span>
+                </div>
+                <a href="/photobooth" class="btn btn-sm"
+                    style="background: var(--gold-btn); color: #000; text-decoration: none;" target="_blank">
+                    <i class="fa-solid fa-camera-retro"></i> Photobooth Studio
+                </a>
+                <a href="/api/admin/export-users" class="btn btn-secondary btn-sm" download>
+                    <i class="fa-solid fa-download"></i> Sao Lưu JSON
+                </a>
+                <button class="btn btn-danger btn-sm" onclick="doLogout()" title="Đăng xuất khỏi trang quản trị">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng Xuất
+                </button>
+            </div>
+        </div>
+
+        <!-- STATS CARDS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #ffd700;">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <div class="stat-num" id="stat-total">0</div>
+                    <div class="stat-lbl">Tổng Người Đã Up Gold</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: var(--green-bg); color: #34d399;">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <div class="stat-num" id="stat-active" style="color:#34d399;">0</div>
+                    <div class="stat-lbl">Đang Có Gold (Active)</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: var(--blue-bg); color: #60a5fa;">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div>
+                    <div class="stat-num" id="stat-ctv" style="color:#60a5fa;">0</div>
+                    <div class="stat-lbl">Do CTV Kích Hoạt</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(245, 158, 11, 0.2); color: #f59e0b;">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <div>
+                    <div class="stat-num" id="stat-admin" style="color:#f59e0b;">0</div>
+                    <div class="stat-lbl">Do Admin Kích Hoạt</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: var(--red-bg); color: #f87171;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <div class="stat-num" id="stat-expired" style="color:#f87171;">0</div>
+                    <div class="stat-lbl">Hết Hạn / Bị Khóa</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('tab-users')">
+                <i class="fa-solid fa-users-viewfinder"></i> Quản Lý Khách Hàng (<span id="tab-users-count">0</span>)
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab-upgrade')">
+                <i class="fa-solid fa-bolt"></i> Nâng Cấp Gold Mới
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab-ai-credits')">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Cộng Lượt Filter AI
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab-ctvs')">
+                <i class="fa-solid fa-user-group"></i> Cộng Tác Viên (<span id="tab-ctv-count">0</span>)
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab-check')">
+                <i class="fa-solid fa-magnifying-glass"></i> Tra Cứu Locket
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab-settings')">
+                <i class="fa-solid fa-gears"></i> Hệ Thống & Sao Lưu
+            </button>
+        </div>
+
+        <!-- TAB 1: DANH SÁCH NGƯỜI DÙNG ĐÃ UP GOLD -->
+        <div id="tab-users" class="tab-pane active">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-address-book"></i> Danh Sách Khách Hàng Đã Được Nâng Gold (Admin & CTV)
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="fetchUsers()">
+                        <i class="fa-solid fa-rotate"></i> Làm Mới Dữ Liệu
+                    </button>
+                </div>
+
+                <!-- SEARCH & FILTER -->
+                <div class="filter-bar">
+                    <div class="search-input-wrap">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="user-search"
+                            placeholder="Tìm theo username, tên, UID, CTV phụ trách, ghi chú..."
+                            oninput="applyFilters()">
+                    </div>
+                    <!-- Đã tách độc lập Shadowrocket, máy chủ chỉ phục vụ khách DNS -->
+                    <select id="filter-status" onchange="applyFilters()" style="max-width: 180px;">
+                        <option value="all">Tất cả trạng thái</option>
+                        <option value="active">🟢 Đang có Gold</option>
+                        <option value="blocked">🔴 Đã khóa</option>
+                        <option value="expired">⏳ Đã hết hạn</option>
+                    </select>
+                    <select id="filter-creator" onchange="applyFilters()" style="max-width: 190px;">
+                        <option value="all">Tất cả người nâng</option>
+                        <option value="admin">👑 Do Admin nâng</option>
+                        <option value="ctv">👤 Do CTV nâng</option>
+                    </select>
+                </div>
+
+                <!-- TABLE -->
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Khách Hàng (Locket)</th>
+                                <th>UID Locket</th>
+                                <th>Người Nâng / Phụ Trách</th>
+                                <th>Gói Dịch Vụ</th>
+                                <th>Hạn Sử Dụng</th>
+                                <th>Trạng Thái</th>
+                                <th>Ghi Chú</th>
+                                <th style="text-align: right;">Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <tr>
+                                <td colspan="8" style="text-align:center; padding:40px; color:var(--text-muted);">
+                                    <i class="fa-solid fa-spinner fa-spin"></i> Đang tải danh sách người dùng...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TAB 2: NÂNG CẤP GOLD TRỰC TIẾP -->
+        <div id="tab-upgrade" class="tab-pane">
+            <div class="card" style="max-width: 760px; margin: 0 auto 20px;">
+                <div class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Nâng Cấp Locket Gold Trực Tiếp
+                    (Admin Engine)</div>
+                <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6;">
+                    Nhập link kết bạn Locket hoặc username hoặc UID. Hệ thống sẽ tự động phân giải tài khoản, cấp quyền
+                    Gold và lưu đầy đủ thông tin vào cơ sở dữ liệu để kích hoạt ngay lập tức qua NoDNS / DoH /
+                    Cloudflare.
+                </p>
+
+                <div class="form-row">
+                    <input type="text" id="up-target"
+                        placeholder="Nhập Link locket.cam/... hoặc @username hoặc UID 28 ký tự...">
+                </div>
+
+                <div class="form-row">
+                    <select id="up-package" onchange="toggleCustomDays()">
+                        <option value="lifetime">👑 Gói Vĩnh Viễn (Lifetime - 09/09/9999)</option>
+                        <option value="1y">📅 Gói 1 Năm (365 ngày)</option>
+                        <option value="6m">📅 Gói 6 Tháng (180 ngày)</option>
+                        <option value="3m">📅 Gói 3 Tháng (90 ngày)</option>
+                        <option value="1m">📅 Gói 1 Tháng (30 ngày)</option>
+                        <option value="custom">⚙️ Gói Tùy Chỉnh (Nhập số ngày cụ thể)</option>
+                    </select>
+                    <input type="number" id="up-custom-days" placeholder="Nhập số ngày..."
+                        style="display:none; max-width: 160px;" min="1" value="30">
+                </div>
+
+                <div class="form-row">
+                    <input type="text" id="up-bound-ip"
+                        placeholder="IP ghi nhận tùy chọn (Để trống = Tự do đổi Wi-Fi / 4G không mất Gold)...">
+                </div>
+
+                <div class="form-row">
+                    <input type="text" id="up-note"
+                        placeholder="Ghi chú (Ví dụ: Khách VIP Facebook, Tặng bạn bè, v.v.)...">
+                </div>
+
+                <button class="btn" id="btn-do-upgrade" onclick="doUpgradeGold()"
+                    style="width: 100%; padding: 15px; font-size: 15px;">
+                    <i class="fa-solid fa-bolt"></i> KÍCH HOẠT LOCKET GOLD NGAY
+                </button>
+
+                <div id="upgrade-result" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- TAB: CỘNG LƯỢT FILTER AI (SHADOWROCKET & DNS) -->
+        <div id="tab-ai-credits" class="tab-pane">
+            <div class="card" style="max-width: 760px; margin: 0 auto 20px;">
+                <div class="card-title" style="color: #c084fc;"><i class="fa-solid fa-wand-magic-sparkles"></i> Nạp Lượt
+                    Filter AI (Khách DNS)</div>
+                <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6;">
+                    Dành cho khách mua lượt dùng hiệu ứng AI (Hoạt hình 3D, Anime, Shrek, Kuromi, Đổi mặt...). Không cần
+                    phải kích hoạt DNS Gold trước. Hệ thống tự động phân giải tài khoản Locket, gắn nhãn phân loại và
+                    nạp lượt ngay lập tức!
+                </p>
+
+                <div class="form-row">
+                    <input type="text" id="ai-target"
+                        placeholder="Nhập Link locket.cam/... hoặc @username hoặc UID khách hàng...">
+                </div>
+
+                <div class="form-row" style="display:flex; gap:12px;">
+                    <select id="ai-platform" style="flex: 1;">
+                        <option value="dns" selected>🌐 Khách dùng DNS Locket Gold</option>
+                    </select>
+                    <input type="number" id="ai-amount" placeholder="Số lượt cộng..." style="flex: 1;" min="1"
+                        value="20">
+                </div>
+
+                <div style="display:flex; gap:8px; margin-bottom:15px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary btn-sm"
+                        onclick="document.getElementById('ai-amount').value = 10">+10 lượt</button>
+                    <button type="button" class="btn btn-secondary btn-sm"
+                        onclick="document.getElementById('ai-amount').value = 20">+20 lượt</button>
+                    <button type="button" class="btn btn-secondary btn-sm"
+                        onclick="document.getElementById('ai-amount').value = 50">+50 lượt</button>
+                    <button type="button" class="btn btn-secondary btn-sm"
+                        onclick="document.getElementById('ai-amount').value = 100">+100 lượt</button>
+                </div>
+
+                <div class="form-row">
+                    <input type="text" id="ai-note" placeholder="Ghi chú (Ví dụ: Khách Zalo 50k, Mua lẻ AI, v.v.)...">
+                </div>
+
+                <button class="btn" id="btn-do-ai" onclick="doTopupAiCredits()"
+                    style="width: 100%; padding: 15px; font-size: 15px; background: linear-gradient(135deg, #9333ea, #a855f7); color: #fff;">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> NẠP LƯỢT FILTER AI NGAY
+                </button>
+
+                <div id="ai-result" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: THỐNG KÊ CỘNG TÁC VIÊN (CTV) -->
+        <div id="tab-ctvs" class="tab-pane">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-users-gear"></i> Danh Sách Cộng Tác Viên & Hiệu Suất Nâng Gold
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="fetchCtvs()">
+                        <i class="fa-solid fa-rotate"></i> Cập Nhật
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tên Cộng Tác Viên</th>
+                                <th>Telegram Username</th>
+                                <th>Telegram ID</th>
+                                <th>Số Khách Đã Nâng</th>
+                                <th>Số Dư Điểm</th>
+                                <th>Vai Trò</th>
+                                <th style="text-align: right;">Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ctv-tbody">
+                            <tr>
+                                <td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">Đang
+                                    tải dữ liệu CTV...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: TRA CỨU LOCKET -->
+        <div id="tab-check" class="tab-pane">
+            <div class="card" style="max-width: 760px; margin: 0 auto 20px;">
+                <div class="card-title"><i class="fa-solid fa-id-card"></i> Tra Cứu Thông Tin Tài Khoản Locket &
+                    RevenueCat</div>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;">
+                    Kiểm tra tình trạng tài khoản trên hệ thống NoDNS cục bộ cũng như đối soát với máy chủ RevenueCat
+                    thật.
+                </p>
+                <div class="form-row">
+                    <input type="text" id="check-target" placeholder="Nhập username, link kết bạn hoặc UID Locket...">
+                    <button class="btn" onclick="doCheckUser()"><i class="fa-solid fa-search"></i> Kiểm Tra
+                        Ngay</button>
+                </div>
+                <div id="check-result" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- TAB 5: HỆ THỐNG & SAO LƯU -->
+        <div id="tab-settings" class="tab-pane">
+            <div class="card" style="max-width: 800px; margin: 0 auto 20px;">
+                <div class="card-title"><i class="fa-solid fa-sliders"></i> Cài Đặt Chế Độ Hoạt Động NoDNS</div>
+                <div
+                    style="background: rgba(0,0,0,0.35); padding: 18px; border-radius: 14px; margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <b style="font-size: 15px; color: #fff;">Chế Độ Cấp Phép NoDNS:</b>
+                        <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">
+                            - <b>Cho phép tất cả (Blacklist):</b> Mọi máy iPhone cài DNS đều tự có Gold (trừ ai bị Admin
+                            bấm Khóa).<br>
+                            - <b>Chỉ cấp ai được duyệt (Whitelist):</b> Chỉ những ai do CTV hoặc Admin thêm vào danh
+                            sách mới có Gold.
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="toggleDnsMode()"><i class="fa-solid fa-toggle-on"></i>
+                        Đổi Chế Độ</button>
+                </div>
+
+                <div class="card-title" style="margin-top: 24px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Cấu
+                    Hình Kira AI Camera Filter</div>
+                <div style="background: rgba(0,0,0,0.35); padding: 18px; border-radius: 14px; margin-bottom: 20px;">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px; flex-wrap:wrap; gap:10px;">
+                        <div>
+                            <b style="font-size: 15px; color: #fff;">Kira AI Image Generation Engine:</b>
+                            <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">
+                                Tạo ảnh bộ lọc camera Locket bằng mô hình <b>kira-2.5-image</b> của Kira AI Platform.
+                            </div>
+                        </div>
+                        <span id="kira-status-badge" class="badge badge-success">🟢 Đang hoạt động</span>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                        <input type="password" id="kira-key-input" placeholder="Nhập Kira AI API Token (kira_...)"
+                            style="flex:1; min-width:280px; padding:10px 14px; border-radius:10px; background:rgba(0,0,0,0.4); border:1px solid var(--border); color:#fff;" />
+                        <button class="btn btn-primary" onclick="saveKiraKey()"><i class="fa-solid fa-floppy-disk"></i>
+                            Lưu Kira API Key</button>
+                        <button class="btn btn-secondary" onclick="testKiraConnection()"><i
+                                class="fa-solid fa-bolt"></i> Test Kết Nối Kira</button>
+                    </div>
+                    <div id="kira-test-msg" style="margin-top: 10px; font-size: 12.5px; display: none;"></div>
+                </div>
+                <span id="gemini-status-badge" class="badge badge-success">🟢 Đang hoạt động</span>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <input type="password" id="gemini-key-input" placeholder="Nhập Google Gemini API Key (AIzaSy...)"
+                    style="flex:1; min-width:280px; padding:10px 14px; border-radius:10px; background:rgba(0,0,0,0.4); border:1px solid var(--border); color:#fff;" />
+                <button class="btn btn-primary" onclick="saveGeminiKey()"><i class="fa-solid fa-floppy-disk"></i> Lưu
+                    API Key</button>
+                <button class="btn btn-secondary" onclick="testGeminiConnection()"><i class="fa-solid fa-bolt"></i> Test
+                    Gemini</button>
+            </div>
+            <div id="gemini-test-msg" style="margin-top: 10px; font-size: 12.5px; display: none;"></div>
+        </div>
+
+        <div class="card-title" style="margin-top: 24px;"><i class="fa-solid fa-image"></i> Ảnh & Lời Chào Mừng Khi Vào
+            Locket</div>
+        <div style="background: rgba(0,0,0,0.35); padding: 18px; border-radius: 14px; margin-bottom: 20px;">
+            <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
+                <img id="welcome-preview-img" src=""
+                    style="width:76px; height:76px; border-radius:14px; object-fit:cover; border:1px solid var(--border); background:#111;">
+                <div style="flex:1; min-width:220px;">
+                    <div style="font-size:13px; color:var(--text-muted); margin-bottom:6px;">Chọn ảnh chào mừng mới từ
+                        máy (PNG/JPG):</div>
+                    <input type="file" id="welcome-file-input" accept="image/*"
+                        style="width:100%; padding:8px; background:rgba(0,0,0,0.4); border:1px solid var(--border); border-radius:10px; color:#fff;">
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                <input type="text" id="welcome-tag-input" placeholder="Nhãn (VD: LOCKET GOLD)">
+                <input type="text" id="welcome-title-input" placeholder="Tiêu đề (VD: Welcome to Locket Gold!)">
+            </div>
+            <div style="display:grid; grid-template-columns:2fr 1fr; gap:10px; margin-bottom:12px;">
+                <input type="text" id="welcome-body-input" placeholder="Nội dung lời chào...">
+                <input type="text" id="welcome-btn-input" placeholder="Chữ nút (VD: Xong)">
+            </div>
+            <button class="btn" onclick="saveWelcomeConfig()"><i class="fa-solid fa-floppy-disk"></i> Lưu Ảnh Chào Mừng
+                Locket</button>
+        </div>
+
+        <div class="card-title"><i class="fa-solid fa-database"></i> Sao Lưu & Phục Hồi Dữ Liệu Users</div>
+        <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+            <a href="/api/admin/export-users" class="btn" download><i class="fa-solid fa-download"></i> Tải Về File
+                users_db.json</a>
+        </div>
+
+        <div style="margin-top: 14px;">
+            <label style="font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 8px;">
+                Đồng bộ nhanh file JSON (Paste nội dung users_db.json vào đây và bấm Đồng Bộ):
+            </label>
+            <textarea id="sync-json-input" rows="5" placeholder='{"config": {"mode": "all_active"}, "users": {...}}'
+                style="width:100%; font-family:monospace; font-size:12px;"></textarea>
+            <div style="margin-top: 10px; display:flex; justify-content:flex-end;">
+                <button class="btn btn-secondary btn-sm" onclick="doSyncDb()"><i class="fa-solid fa-cloud-arrow-up"></i>
+                    Ghi Đè & Đồng Bộ Cơ Sở Dữ Liệu</button>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    </div>
+
+    <!-- MODAL CHỈNH SỬA / GIA HẠN NGƯỜI DÙNG -->
+    <div id="edit-modal" class="modal-overlay">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeEditModal()">&times;</button>
+            <div class="card-title" style="margin-bottom: 14px;">
+                <i class="fa-solid fa-pen-to-square"></i> Chỉnh Sửa & Gia Hạn Gói Gold
+            </div>
+
+            <div
+                style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding: 12px; background: rgba(0,0,0,0.3); border-radius: 12px;">
+                <img id="modal-avatar" src="" class="avatar-img" onerror="this.src='https://locket.cam/favicon.ico'">
+                <div>
+                    <b id="modal-name" style="font-size: 16px; color:#fff;"></b>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                        UID: <code id="modal-uid" style="color:#ffd700;"></code>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label style="font-size: 12.5px; color: var(--text-muted); display:block; margin-bottom: 6px;">Tên hiển
+                    thị / Username:</label>
+                <input type="text" id="modal-edit-name" style="width: 100%;">
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label style="font-size: 12.5px; color: var(--text-muted); display:block; margin-bottom: 6px;">Gói dịch
+                    vụ:</label>
+                <input type="text" id="modal-edit-package" style="width: 100%;">
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label style="font-size: 12.5px; color: var(--text-muted); display:block; margin-bottom: 6px;">Gia hạn
+                    nhanh:</label>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn btn-secondary btn-sm" onclick="quickExtendDays(30)">+30 Ngày</button>
+                    <button class="btn btn-secondary btn-sm" onclick="quickExtendDays(90)">+90 Ngày</button>
+                    <button class="btn btn-secondary btn-sm" onclick="quickExtendDays(365)">+1 Năm</button>
+                    <button class="btn btn-secondary btn-sm" onclick="quickExtendDays(0)">Vĩnh Viễn</button>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label style="font-size: 12.5px; color: var(--text-muted); display:block; margin-bottom: 6px;">Hạn sử
+                    dụng (ISO 8601):</label>
+                <input type="text" id="modal-edit-exp" style="width: 100%;">
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label style="font-size: 12.5px; color: var(--text-muted); display:block; margin-bottom: 6px;">IP Ghi
+                    Nhận (Để trống = Không khóa IP, dùng mọi mạng Wi-Fi / 4G):</label>
+                <input type="text" id="modal-edit-ip" placeholder="Ví dụ: 125.212.158.185" style="width: 100%;">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="font-size: 12.5px; color: var(--text-muted); display:block; margin-bottom: 6px;">Ghi
+                    chú:</label>
+                <input type="text" id="modal-edit-note" style="width: 100%;">
+            </div>
+
+            <div style="display:flex; justify-content: flex-end; gap: 10px;">
+                <button class="btn btn-secondary" onclick="closeEditModal()">Hủy</button>
+                <button class="btn" onclick="saveUserEdit()"><i class="fa-solid fa-floppy-disk"></i> Lưu Thay
+                    Đổi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container"></div>
+
+    <script>
+        let allUsers = {};
+        let currentMode = "all_active";
+        let ctvsList = [];
+        let editingUid = null;
+
+        // =====================================================================
+        // AUTHENTICATION & SECURITY (MẬT KHẨU VPS ADMIN)
+        // =====================================================================
+        function togglePasswordVisibility() {
+            const input = document.getElementById('admin-password-input');
+            const icon = document.getElementById('pwd-eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        function shakeLoginCard() {
+            const card = document.getElementById('login-card-box');
+            if (card) {
+                card.classList.remove('shake');
+                void card.offsetWidth;
+                card.classList.add('shake');
+            }
+        }
+
+        function getAuthHeaders(extra = {}) {
+            const token = localStorage.getItem('admin_token') || '';
+            return {
+                'Authorization': 'Bearer ' + token,
+                'X-Admin-Token': token,
+                ...extra
+            };
+        }
+
+        async function adminFetch(url, options = {}) {
+            options.headers = getAuthHeaders(options.headers || {});
+            options.credentials = 'include';
+            const res = await fetch(url, options);
+            if (res.status === 401) {
+                showToast("Phiên đăng nhập hết hạn hoặc yêu cầu mật khẩu Admin!", "error");
+                doLogout();
+                throw new Error("Unauthorized");
+            }
+            return res;
+        }
+
+        async function doLogin(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('admin-password-input');
+            const pwd = input.value.trim();
+            const errBox = document.getElementById('login-error-msg');
+            const btn = document.getElementById('btn-login-submit');
+
+            if (!pwd) {
+                errBox.innerText = 'Vui lòng nhập mật khẩu Admin!';
+                errBox.style.display = 'block';
+                input.focus();
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xác thực...';
+            errBox.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ password: pwd })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    localStorage.setItem('admin_token', data.token);
+                    document.getElementById('login-overlay').style.display = 'none';
+                    document.getElementById('admin-dashboard').style.display = 'block';
+                    showToast('Đăng nhập quản trị thành công!', 'success');
+                    fetchUsers();
+                    fetchCtvs();
+                } else {
+                    errBox.innerText = data.error || 'Mật khẩu không chính xác!';
+                    errBox.style.display = 'block';
+                    input.value = '';
+                    input.focus();
+                    shakeLoginCard();
+                }
+            } catch (err) {
+                errBox.innerText = 'Lỗi kết nối máy chủ: ' + err.message;
+                errBox.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-key"></i> Đăng Nhập Quản Trị';
+            }
+        }
+
+        async function checkAuthAndInit() {
+            const token = localStorage.getItem('admin_token');
+            try {
+                const res = await fetch('/api/admin/auth-check', {
+                    headers: getAuthHeaders(),
+                    credentials: 'include'
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.authenticated) {
+                        document.getElementById('login-overlay').style.display = 'none';
+                        document.getElementById('admin-dashboard').style.display = 'block';
+                        fetchUsers();
+                        fetchCtvs();
+                        loadKiraStatus();
+                        loadWelcomeConfig();
+                        return;
+                    }
+                }
+            } catch (e) { }
+
+            // Hiện màn hình login nếu chưa xác thực
+            document.getElementById('login-overlay').style.display = 'flex';
+            document.getElementById('admin-dashboard').style.display = 'none';
+            setTimeout(() => {
+                const input = document.getElementById('admin-password-input');
+                if (input) input.focus();
+            }, 200);
+        }
+
+        async function doLogout() {
+            try {
+                await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' });
+            } catch (e) { }
+            localStorage.removeItem('admin_token');
+            document.getElementById('admin-dashboard').style.display = 'none';
+            document.getElementById('login-overlay').style.display = 'flex';
+            const input = document.getElementById('admin-password-input');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+            showToast('Đã đăng xuất an toàn.', 'info');
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-xmark' : 'fa-bell';
+            const color = type === 'success' ? '#34d399' : type === 'error' ? '#f87171' : '#ffd700';
+            toast.innerHTML = `<i class="fa-solid ${icon}" style="color:${color}; font-size:16px;"></i> <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3500);
+        }
+
+        function copyUid(uid) {
+            navigator.clipboard.writeText(uid).then(() => {
+                showToast(`Đã sao chép UID: ${uid}`, 'success');
+            }).catch(() => {
+                prompt("Sao chép UID:", uid);
+            });
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+
+            if (tabId === 'tab-users') fetchUsers();
+            if (tabId === 'tab-ctvs') fetchCtvs();
+        }
+
+        function toggleCustomDays() {
+            const pkg = document.getElementById('up-package').value;
+            const customInput = document.getElementById('up-custom-days');
+            customInput.style.display = pkg === 'custom' ? 'block' : 'none';
+        }
+
+        // =====================================================================
+        // DATA FETCHING & RENDERING
+        // =====================================================================
+        async function fetchUsers() {
+            try {
+                const res = await adminFetch('/api/admin/users');
+                const data = await res.json();
+                allUsers = data.users || {};
+                currentMode = data.config?.mode || "all_active";
+                updateModeDisplay();
+                applyFilters();
+                fetchStats();
+            } catch (e) {
+                console.error(e);
+                showToast("Lỗi tải danh sách users: " + e.message, "error");
+            }
+        }
+
+        async function fetchStats() {
+            try {
+                const res = await adminFetch('/api/admin/stats');
+                const s = await res.json();
+                document.getElementById('stat-total').innerText = s.total || 0;
+                document.getElementById('stat-active').innerText = s.active || 0;
+                document.getElementById('stat-ctv').innerText = s.by_ctv || 0;
+                document.getElementById('stat-admin').innerText = s.by_admin || 0;
+                document.getElementById('stat-expired').innerText = (s.blocked || 0) + (s.expired || 0);
+                document.getElementById('tab-users-count').innerText = s.total || 0;
+            } catch (e) { console.error(e); }
+        }
+
+        async function fetchCtvs() {
+            try {
+                const res = await adminFetch('/api/admin/ctvs');
+                const data = await res.json();
+                ctvsList = data.ctvs || [];
+                document.getElementById('tab-ctv-count').innerText = ctvsList.length;
+
+                const tbody = document.getElementById('ctv-tbody');
+                if (ctvsList.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">Chưa có cộng tác viên nào trong ctv_db.json.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                ctvsList.forEach(c => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                <td>
+                  <div style="font-weight:700; color:#fff;">${c.name || 'Không tên'}</div>
+                  <div style="font-size:12px; color:var(--text-muted);">${c.created_at || ''}</div>
+                </td>
+                <td>
+                  ${c.username ? `<a href="https://t.me/${c.username}" target="_blank" style="color:#60a5fa; text-decoration:none;">@${c.username}</a>` : '<span style="color:var(--text-muted);">-</span>'}
+                </td>
+                <td><code style="font-size:11.5px; background:rgba(0,0,0,0.4); padding:3px 6px; border-radius:6px; color:#ffd700;">${c.id}</code></td>
+                <td>
+                  <span class="badge ${c.users_count > 0 ? 'badge-active' : 'badge-pkg'}">
+                    <i class="fa-solid fa-crown"></i> ${c.users_count || 0} khách
+                  </span>
+                </td>
+                <td><b>${(c.points || 0).toLocaleString()}</b> <span style="font-size:11px; color:var(--text-muted);">điểm</span></td>
+                <td>
+                  ${c.is_admin ? '<span class="badge badge-admin"><i class="fa-solid fa-crown"></i> Admin</span>' : '<span class="badge badge-ctv"><i class="fa-solid fa-user"></i> CTV</span>'}
+                </td>
+                <td style="text-align: right;">
+                  <button class="btn btn-secondary btn-sm" onclick="filterByCtv('${c.id}', '${c.name || c.username || c.id}')">
+                    <i class="fa-solid fa-filter"></i> Xem Khách
+                  </button>
+                </td>
+              `;
+                    tbody.appendChild(tr);
+                });
+            } catch (e) {
+                console.error(e);
+                showToast("Lỗi tải danh sách CTV", "error");
+            }
+        }
+
+        function filterByCtv(ctvId, ctvName) {
+            switchTab('tab-users');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.tab-btn:first-child').classList.add('active');
+            document.getElementById('user-search').value = ctvId;
+            applyFilters();
+            showToast(`Đang lọc khách hàng của CTV: ${ctvName}`, "info");
+        }
+
+        function updateModeDisplay() {
+            const badge = document.getElementById('mode-badge');
+            const txt = document.getElementById('dns-mode-text');
+            if (currentMode === "all_active") {
+                badge.className = "mode-badge mode-all";
+                txt.innerText = "Chế độ: Cho phép tất cả (Blacklist)";
+            } else {
+                badge.className = "mode-badge mode-white";
+                txt.innerText = "Chế độ: Chỉ cấp ai duyệt (Whitelist)";
+            }
+        }
+
+        function formatRemainingDays(expStr) {
+            if (!expStr || expStr.startsWith('9999')) {
+                return '<span class="badge badge-admin"><i class="fa-solid fa-infinity"></i> Vĩnh Viễn</span>';
+            }
+            if (expStr === 'expired') {
+                return '<span class="badge badge-expired"><i class="fa-solid fa-clock-rotate-left"></i> Đã Hết Hạn</span>';
+            }
+            try {
+                const expDate = new Date(expStr);
+                if (isNaN(expDate.getTime())) return `<span class="badge badge-pkg">${expStr}</span>`;
+                const now = new Date();
+                const diffMs = expDate - now;
+                const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+                const formattedDate = expDate.toLocaleDateString('vi-VN');
+
+                if (diffDays <= 0) {
+                    return `<span class="badge badge-expired"><i class="fa-solid fa-clock-rotate-left"></i> Hết hạn (${formattedDate})</span>`;
+                } else if (diffDays <= 7) {
+                    return `<span class="badge badge-expired"><i class="fa-solid fa-hourglass-half"></i> Còn ${diffDays} ngày (${formattedDate})</span>`;
+                } else {
+                    return `<span class="badge badge-active"><i class="fa-solid fa-calendar-check"></i> Còn ${diffDays} ngày (${formattedDate})</span>`;
+                }
+            } catch (e) {
+                return `<span class="badge badge-pkg">${expStr}</span>`;
+            }
+        }
+
+        function applyFilters() {
+            const q = (document.getElementById('user-search').value || '').trim().toLowerCase();
+            const stFilter = document.getElementById('filter-status').value;
+            const plFilter = document.getElementById('filter-platform') ? document.getElementById('filter-platform').value : 'all';
+            const crFilter = document.getElementById('filter-creator').value;
+
+            const uids = Object.keys(allUsers);
+            const tbody = document.getElementById('users-tbody');
+
+            const filtered = uids.filter(uid => {
+                const u = allUsers[uid];
+                const name = (u.name || '').toLowerCase();
+                const note = (u.note || '').toLowerCase();
+                const cName = (u.created_by_name || '').toLowerCase();
+                const cId = String(u.created_by || '').toLowerCase();
+                const pkg = (u.package_name || '').toLowerCase();
+
+                // Search query filter
+                if (q) {
+                    const matchQ = uid.toLowerCase().includes(q) || name.includes(q) || note.includes(q) || cName.includes(q) || cId.includes(q) || pkg.includes(q);
+                    if (!matchQ) return false;
+                }
+
+                // Platform filter
+                if (plFilter !== 'all') {
+                    const isShadow = (u.client_type === 'shadowrocket' || u.package_id === 'shadowrocket' || (u.package_name || '').includes('Shadow') || (u.note || '').toLowerCase().includes('shadow'));
+                    if (plFilter === 'shadowrocket' && !isShadow) return false;
+                    if (plFilter === 'dns' && isShadow) return false;
+                }
+
+                // Status filter
+                if (stFilter !== 'all') {
+                    if (stFilter === 'expired' && !u.is_expired && u.status !== 'expired') return false;
+                    if (stFilter === 'blocked' && u.status !== 'blocked') return false;
+                    if (stFilter === 'active' && (u.status !== 'active' || u.is_expired)) return false;
+                }
+
+                // Creator filter
+                if (crFilter !== 'all') {
+                    const isAdmin = u.creator_is_admin || cId === 'admin' || cName === 'admin' || !u.created_by;
+                    if (crFilter === 'admin' && !isAdmin) return false;
+                    if (crFilter === 'ctv' && isAdmin) return false;
+                }
+
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:36px; color:var(--text-muted);"><i class="fa-solid fa-box-open" style="font-size:24px; margin-bottom:8px; display:block;"></i> Không tìm thấy người dùng nào phù hợp.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            filtered.reverse().forEach(uid => {
+                const u = allUsers[uid];
+                const isActive = u.status === 'active' && !u.is_expired;
+                const isBlocked = u.status === 'blocked';
+                const isExp = u.is_expired || u.status === 'expired';
+                const isShadow = (u.client_type === 'shadowrocket' || u.package_id === 'shadowrocket' || (u.package_name || '').includes('Shadow') || (u.note || '').toLowerCase().includes('shadow'));
+
+                const isAdminCreator = u.creator_is_admin || String(u.created_by).toLowerCase() === 'admin' || (u.created_by_name || '').toLowerCase() === 'admin' || !u.created_by;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+              <td>
+                <div class="user-cell">
+                  <img src="${u.avatar || 'https://locket.cam/favicon.ico'}" class="avatar-img" onerror="this.src='https://locket.cam/favicon.ico'">
+                  <div>
+                    <div class="user-name-title">
+                      @${u.name || 'khach_hang'}
+                      ${isShadow
+                        ? `<span class="badge" style="background:#7c3aed; color:#fff; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:4px;"><i class="fa-solid fa-mobile-screen"></i> Shadow</span>`
+                        : `<span class="badge" style="background:#0284c7; color:#fff; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:4px;"><i class="fa-solid fa-globe"></i> DNS</span>`
+                    }
+                      ${u.frame ? `<span class="badge-frame"><i class="fa-solid fa-image"></i> Khung</span>` : ''}
+                    </div>
+                    <div class="user-sub">${u.created_at ? new Date(u.created_at).toLocaleDateString('vi-VN') : 'Kích hoạt gần đây'}</div>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                <span class="uid-code">
+                  ${uid.length > 18 ? uid.slice(0, 10) + '...' + uid.slice(-6) : uid}
+                  <i class="fa-regular fa-copy btn-copy" title="Sao chép UID" onclick="copyUid('${uid}')"></i>
+                </span>
+                <div style="font-size:11px; margin-top:4px; color:${u.bound_ip ? '#34d399' : '#94a3b8'};">
+                  ${u.bound_ip ? `<i class="fa-solid fa-lock"></i> IP: ${u.bound_ip}` : `<i class="fa-solid fa-lock-open"></i> Chưa khóa IP`}
+                </div>
+              </td>
+
+              <td>
+                ${isAdminCreator
+                        ? '<span class="badge badge-admin"><i class="fa-solid fa-crown"></i> Admin</span>'
+                        : `<span class="badge badge-ctv"><i class="fa-solid fa-user-tie"></i> ${u.created_by_name || 'CTV'}</span><div style="font-size:11px; color:var(--text-muted); margin-top:2px;">ID: ${u.created_by}</div>`
+                    }
+              </td>
+
+              <td>
+                <span class="badge badge-pkg">${u.package_name || 'Gói Vĩnh Viễn'}</span>
+                <div style="font-size:11px; color:#38bdf8; margin-top:4px; font-weight:700;"><i class="fa-solid fa-wand-magic-sparkles"></i> AI: ${(u.ai_credits || 0)} lượt</div>
+              </td>
+
+              <td>
+                ${formatRemainingDays(u.expires_at)}
+              </td>
+
+              <td>
+                ${isActive
+                        ? '<span class="badge badge-active"><i class="fa-solid fa-check"></i> Đang Có Gold</span>'
+                        : isBlocked
+                            ? '<span class="badge badge-blocked"><i class="fa-solid fa-ban"></i> Đã Khóa</span>'
+                            : '<span class="badge badge-expired"><i class="fa-solid fa-clock-rotate-left"></i> Hết Hạn</span>'
+                    }
+              </td>
+
+              <td style="max-width: 180px;">
+                <div style="font-size: 12px; color: var(--text-muted); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" title="${u.note || ''}">
+                  ${u.note || '<span style="opacity:0.4;">-</span>'}
+                </div>
+              </td>
+
+              <td style="text-align: right; white-space: nowrap;">
+                <div style="display: inline-flex; gap: 6px;">
+                  <button class="btn btn-sm" onclick="downloadUserMobileconfig('${uid}')" title="Tải file DNS riêng (.mobileconfig)" style="background: rgba(255, 215, 0, 0.2); border: 1px solid rgba(255, 215, 0, 0.45); color: #ffd700;"><i class="fa-solid fa-download"></i> DNS</button>
+                  <button class="btn btn-secondary btn-sm" onclick="resetUserIp('${uid}')" title="Mở khóa / Đổi IP máy"><i class="fa-solid fa-network-wired"></i></button>
+                  <button class="btn btn-secondary btn-sm" onclick="addAiCreditsPrompt('${uid}')" title="Cộng lượt Filter AI" style="background: rgba(168, 85, 247, 0.2); border: 1px solid rgba(168, 85, 247, 0.4); color: #c084fc;"><i class="fa-solid fa-wand-magic-sparkles"></i> +AI</button>
+                  ${isActive
+                        ? `<button class="btn btn-danger btn-sm" onclick="toggleUserStatus('${uid}', 'blocked')" title="Khóa tài khoản"><i class="fa-solid fa-lock"></i></button>`
+                        : `<button class="btn btn-success btn-sm" onclick="toggleUserStatus('${uid}', 'active')" title="Kích hoạt lại Gold"><i class="fa-solid fa-unlock"></i></button>`
+                    }
+                  <button class="btn btn-secondary btn-sm" onclick="openEditModal('${uid}')" title="Gia hạn / Chỉnh sửa"><i class="fa-solid fa-pen-to-square"></i></button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteUser('${uid}')" title="Xóa vĩnh viễn"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </td>
+            `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function addAiCreditsPrompt(uid) {
+            const val = prompt('Nhập số lượt Filter AI muốn cộng thêm (ví dụ: 7, 15, 50) hoặc số âm để trừ:', '7');
+            if (val === null) return;
+            const delta = parseInt(val, 10);
+            if (isNaN(delta) || delta === 0) return alert('Số lượt không hợp lệ!');
+            try {
+                const res = await adminFetch('/api/admin/users/ai-credits', {
+                    method: 'POST',
+                    body: JSON.stringify({ uid: uid, delta: delta, note: 'Admin web dashboard' })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    alert('Đã cập nhật! Số lượt AI hiện tại: ' + data.ai_credits + ' lượt');
+                    fetchUsers();
+                } else {
+                    alert(data.detail || 'Lỗi cập nhật lượt AI');
+                }
+            } catch (e) {
+                alert('Lỗi kết nối server');
+            }
+        }
+
+        // =====================================================================
+        // ACTIONS (UPGRADE, TOGGLE, DELETE, EDIT, MODE)
+        // =====================================================================
+        async function doUpgradeGold() {
+            const target = document.getElementById('up-target').value.trim();
+            const pkg = document.getElementById('up-package').value;
+            const customDays = document.getElementById('up-custom-days').value.trim();
+            const boundIp = document.getElementById('up-bound-ip').value.trim();
+            const note = document.getElementById('up-note').value.trim();
+            const resBox = document.getElementById('upgrade-result');
+            const btn = document.getElementById('btn-do-upgrade');
+
+            if (!target) {
+                alert("Vui lòng nhập Link mời Locket hoặc Username hoặc UID!");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang kích hoạt...';
+            resBox.style.display = 'block';
+            resBox.className = 'result-box';
+            resBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang phân giải tài khoản và kích hoạt Gold...';
+
+            try {
+                const payload = {
+                    target: target,
+                    package: pkg,
+                    days: pkg === 'custom' ? parseInt(customDays) || 30 : null,
+                    allowed_ip: boundIp,
+                    note: note,
+                    created_by: "admin",
+                    created_by_name: "Admin"
+                };
+
+                const res = await adminFetch('/api/admin/upgrade-gold', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    resBox.className = 'result-box result-success';
+                    const u = data.user;
+                    resBox.innerHTML = `
+                <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+                  <img src="${u.avatar || 'https://locket.cam/favicon.ico'}" style="width:52px; height:52px; border-radius:50%; border:2px solid #34d399; object-fit:cover;">
+                  <div style="flex:1; min-width:220px;">
+                    <b style="font-size:16px; color:#fff;">${data.message}</b>
+                    <div style="font-size:13px; margin-top:4px; color:#e2e8f0;">
+                      Tài khoản: <b>@${u.username}</b> | UID: <code>${u.uid}</code>
+                    </div>
+                    <div style="font-size:12px; margin-top:2px; color:#a7f3d0;">
+                      Gói: <b>${u.package_name}</b> | Hạn dùng: <b>${u.expires_at}</b> | IP: <b>${u.bound_ip || 'Không giới hạn (Wi-Fi & 4G)'}</b>
+                    </div>
+                  </div>
+                  <button class="btn btn-sm" onclick="downloadUserMobileconfig('${u.uid}')" style="background: var(--gold-btn); color:#000; font-weight:700;">
+                    <i class="fa-solid fa-download"></i> Tải DNS Riêng (.mobileconfig)
+                  </button>
+                </div>
+              `;
+                    document.getElementById('up-target').value = '';
+                    document.getElementById('up-bound-ip').value = '';
+                    document.getElementById('up-note').value = '';
+                    showToast(`Đã nâng cấp Gold thành công cho @${u.username}!`, "success");
+                    fetchUsers();
+                } else {
+                    resBox.className = 'result-box result-error';
+                    resBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ${data.detail || data.error || 'Nâng cấp thất bại'}`;
+                    showToast(data.detail || "Nâng cấp thất bại", "error");
+                }
+            } catch (e) {
+                resBox.className = 'result-box result-error';
+                resBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Lỗi: ${e.message}`;
+                showToast("Lỗi kết nối máy chủ", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-bolt"></i> KÍCH HOẠT LOCKET GOLD NGAY';
+            }
+        }
+
+        async function doTopupAiCredits() {
+            const target = document.getElementById('ai-target').value.trim();
+            const platform = document.getElementById('ai-platform').value;
+            const amount = parseInt(document.getElementById('ai-amount').value.trim(), 10);
+            const note = document.getElementById('ai-note').value.trim();
+            const resBox = document.getElementById('ai-result');
+            const btn = document.getElementById('btn-do-ai');
+
+            if (!target) {
+                alert("Vui lòng nhập Link mời Locket hoặc Username hoặc UID của khách!");
+                return;
+            }
+            if (isNaN(amount) || amount <= 0) {
+                alert("Vui lòng nhập số lượt AI hợp lệ (lớn hơn 0)!");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang nạp lượt AI...';
+            resBox.style.display = 'block';
+            resBox.className = 'result-box';
+            resBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang phân giải tài khoản và cập nhật số lượt...';
+
+            try {
+                const payload = {
+                    target: target,
+                    delta: amount,
+                    client_type: platform,
+                    note: note || (platform === 'shadowrocket' ? 'Khách mua lượt AI Shadowrocket' : 'Khách mua lượt AI DNS')
+                };
+
+                const res = await adminFetch('/api/admin/users/ai-credits', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    resBox.className = 'result-box result-success';
+                    const u = data.user || {};
+                    resBox.innerHTML = `
+                <div style="display:flex; align-items:center; gap:16px;">
+                  <img src="${data.avatar || u.avatar || 'https://locket.cam/favicon.ico'}" style="width:52px; height:52px; border-radius:50%; border:2px solid #c084fc; object-fit:cover;">
+                  <div>
+                    <b style="font-size:16px; color:#fff;">Đã nạp thành công +${amount} lượt Filter AI!</b>
+                    <div style="font-size:13px; margin-top:4px; color:#e2e8f0;">
+                      Tài khoản: <b>@${data.name || u.name || target}</b> | UID: <code>${data.uid}</code>
+                    </div>
+                    <div style="font-size:13px; margin-top:3px; color:#f3e8ff;">
+                      Tổng số lượt hiện có: <b style="color:#38bdf8; font-size:15px;">${data.ai_credits} lượt</b> | Nền tảng: <b>${platform === 'shadowrocket' ? '📱 Shadowrocket' : '🌐 DNS Gold'}</b>
+                    </div>
+                  </div>
+                </div>
+              `;
+                    document.getElementById('ai-target').value = '';
+                    document.getElementById('ai-note').value = '';
+                    showToast(`Đã nạp +${amount} lượt AI cho @${data.name || target}!`, "success");
+                    fetchUsers();
+                } else {
+                    resBox.className = 'result-box result-error';
+                    resBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ${data.detail || data.message || 'Lỗi xử lý'}`;
+                    showToast(data.detail || "Không thể nạp lượt AI", "error");
+                }
+            } catch (e) {
+                resBox.className = 'result-box result-error';
+                resBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Lỗi: ${e.message}`;
+                showToast("Lỗi kết nối máy chủ", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> NẠP LƯỢT FILTER AI NGAY';
+            }
+        }
+
+        async function toggleUserStatus(uid, newStatus) {
+            try {
+                const res = await adminFetch('/api/admin/users/toggle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ uid: uid, status: newStatus })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(newStatus === 'active' ? "Đã mở lại quyền Gold!" : "Đã khóa tài khoản!", newStatus === 'active' ? "success" : "error");
+                    fetchUsers();
+                }
+            } catch (e) { showToast(e.message, "error"); }
+        }
+
+        async function deleteUser(uid) {
+            const user = allUsers[uid];
+            const name = user ? `@${user.name}` : uid;
+            if (!confirm(`Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản ${name} khỏi hệ thống?`)) return;
+
+            try {
+                const res = await adminFetch('/api/admin/users/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ uid: uid })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(`Đã xóa ${name} thành công!`, "info");
+                    fetchUsers();
+                }
+            } catch (e) { showToast(e.message, "error"); }
+        }
+
+        function openEditModal(uid) {
+            editingUid = uid;
+            const u = allUsers[uid] || {};
+            document.getElementById('modal-avatar').src = u.avatar || 'https://locket.cam/favicon.ico';
+            document.getElementById('modal-name').innerText = `@${u.name || 'Người dùng'}`;
+            document.getElementById('modal-uid').innerText = uid;
+            document.getElementById('modal-edit-name').value = u.name || '';
+            document.getElementById('modal-edit-package').value = u.package_name || 'Gói Vĩnh Viễn';
+            document.getElementById('modal-edit-exp').value = u.expires_at || '9999-09-09T09:09:09Z';
+            document.getElementById('modal-edit-ip').value = u.bound_ip || '';
+            document.getElementById('modal-edit-note').value = u.note || '';
+
+            document.getElementById('edit-modal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').style.display = 'none';
+            editingUid = null;
+        }
+
+        function quickExtendDays(days) {
+            if (days === 0) {
+                document.getElementById('modal-edit-exp').value = '9999-09-09T09:09:09Z';
+                document.getElementById('modal-edit-package').value = 'Gói Vĩnh Viễn';
+            } else {
+                const now = new Date();
+                now.setDate(now.getDate() + days);
+                document.getElementById('modal-edit-exp').value = now.toISOString();
+                document.getElementById('modal-edit-package').value = `Gói ${days >= 365 ? '1 Năm' : days + ' Ngày'}`;
+            }
+            showToast(`Đã thiết lập hạn dùng mới!`, "success");
+        }
+
+        async function saveUserEdit() {
+            if (!editingUid) return;
+            const payload = {
+                uid: editingUid,
+                name: document.getElementById('modal-edit-name').value.trim(),
+                package_name: document.getElementById('modal-edit-package').value.trim(),
+                expires_at: document.getElementById('modal-edit-exp').value.trim(),
+                bound_ip: document.getElementById('modal-edit-ip').value.trim(),
+                note: document.getElementById('modal-edit-note').value.trim()
+            };
+
+            try {
+                const res = await adminFetch('/api/admin/users/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast("Đã lưu thay đổi thành công!", "success");
+                    closeEditModal();
+                    fetchUsers();
+                } else {
+                    showToast(data.detail || "Lỗi lưu dữ liệu", "error");
+                }
+            } catch (e) { showToast(e.message, "error"); }
+        }
+
+        async function downloadUserMobileconfig(uid) {
+            try {
+                const res = await adminFetch(`/api/admin/users/mobileconfig?uid=${encodeURIComponent(uid)}`);
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    return showToast(err.detail || 'Không thể tải file DNS', 'error');
+                }
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `LocketGold_${uid.slice(0, 8)}.mobileconfig`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                showToast('Đã tải file cấu hình DNS riêng!', 'success');
+            } catch (e) {
+                showToast('Lỗi tải DNS: ' + e.message, 'error');
+            }
+        }
+
+        async function resetUserIp(uid) {
+            const newIp = prompt('Nhập IP mới (hoặc để trống để tự khóa theo IP máy tiếp theo kết nối):', '');
+            if (newIp === null) return;
+            try {
+                const res = await adminFetch('/api/admin/users/reset-ip', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ uid: uid, bound_ip: newIp.trim() })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    fetchUsers();
+                } else {
+                    showToast(data.detail || 'Lỗi cập nhật IP', 'error');
+                }
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function toggleDnsMode() {
+            const newMode = currentMode === "all_active" ? "whitelist_only" : "all_active";
+            try {
+                const res = await adminFetch('/api/admin/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mode: newMode })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    currentMode = data.mode;
+                    updateModeDisplay();
+                    showToast(currentMode === "all_active" ? "Đã chuyển sang chế độ Cho phép tất cả (Blacklist)!" : "Đã chuyển sang chế độ Whitelist (Chỉ cấp ai được duyệt)!", "info");
+                    fetchStats();
+                }
+            } catch (e) { showToast(e.message, "error"); }
+        }
+
+        async function doSyncDb() {
+            const val = document.getElementById('sync-json-input').value.trim();
+            if (!val) { alert("Vui lòng dán nội dung JSON vào ô!"); return; }
+            try {
+                const parsed = JSON.parse(val);
+                const res = await adminFetch('/api/admin/sync-db', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(parsed)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(`Đã đồng bộ thành công ${data.count} users!`, "success");
+                    document.getElementById('sync-json-input').value = '';
+                    fetchUsers();
+                } else {
+                    showToast(data.detail || "Đồng bộ thất bại", "error");
+                }
+            } catch (e) {
+                alert("Lỗi cú pháp JSON không hợp lệ: " + e.message);
+            }
+        }
+
+        async function doCheckUser() {
+            const target = document.getElementById('check-target').value.trim();
+            const resBox = document.getElementById('check-result');
+            if (!target) { alert("Vui lòng nhập Username, link Locket hoặc UID!"); return; }
+
+            resBox.style.display = 'block';
+            resBox.className = 'result-box';
+            resBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tra cứu trên máy chủ NoDNS và RevenueCat...';
+
+            try {
+                const res = await adminFetch('/api/admin/check-user', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target: target })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    const u = data.user;
+                    resBox.className = 'result-box ' + (u.is_gold ? 'result-success' : 'result-error');
+                    resBox.innerHTML = `
+                <div style="display:flex; align-items:center; gap:16px;">
+                  <img src="${u.avatar || 'https://locket.cam/favicon.ico'}" style="width:52px; height:52px; border-radius:50%; border:2px solid var(--gold); object-fit:cover;">
+                  <div>
+                    <b style="font-size:16px; color:#fff;">@${u.username}</b>
+                    <div style="font-size:13px; margin-top:4px;">
+                      Trạng thái: <b>${u.is_gold ? '🟢 ĐANG CÓ GOLD' : '🔴 BẢN THƯỜNG (FREE)'}</b>
+                      ${u.in_local_db ? '<span class="badge badge-active" style="margin-left:6px;"><i class="fa-solid fa-database"></i> Có trong Database NoDNS</span>' : '<span class="badge badge-pkg" style="margin-left:6px;">Chưa có trong Database NoDNS</span>'}
+                    </div>
+                    <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">
+                      UID: <code style="color:#ffd700;">${u.uid}</code> | Hạn dùng: <b>${u.expires_date || 'Không có'}</b>
+                    </div>
+                    ${u.local_user ? `<div style="font-size:12px; color:#a7f3d0; margin-top:2px;">Người tạo: <b>${u.local_user.created_by_name || 'Admin'}</b> (${u.local_user.package_name || 'Gói Vĩnh Viễn'})</div>` : ''}
+                  </div>
+                </div>
+              `;
+                } else {
+                    resBox.className = 'result-box result-error';
+                    resBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ${data.detail || data.error}`;
+                }
+            } catch (e) {
+                resBox.className = 'result-box result-error';
+                resBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Lỗi kết nối: ${e.message}`;
+            }
+        }
+
+        async function loadWelcomeConfig() {
+            try {
+                const res = await adminFetch('/api/admin/config/welcome');
+                const d = await res.json();
+                if (d.success) {
+                    document.getElementById('welcome-tag-input').value = d.tag || '';
+                    document.getElementById('welcome-title-input').value = d.title || '';
+                    document.getElementById('welcome-body-input').value = d.body || '';
+                    document.getElementById('welcome-btn-input').value = d.button_title || '';
+                    const img = document.getElementById('welcome-preview-img');
+                    if (d.imageURL) {
+                        img.src = d.imageURL.replace('https://us-central1-locket-4252a.cloudfunctions.net', '');
+                    }
+                }
+            } catch (e) { }
+        }
+
+        async function saveWelcomeConfig() {
+            const fd = new FormData();
+            const f = document.getElementById('welcome-file-input').files[0];
+            if (f) fd.append('file', f);
+            fd.append('tag', document.getElementById('welcome-tag-input').value.trim());
+            fd.append('title', document.getElementById('welcome-title-input').value.trim());
+            fd.append('body', document.getElementById('welcome-body-input').value.trim());
+            fd.append('button_title', document.getElementById('welcome-btn-input').value.trim());
+            try {
+                const res = await adminFetch('/api/admin/config/welcome', { method: 'POST', body: fd });
+                const d = await res.json();
+                if (d.success) {
+                    showToast(d.message, 'success');
+                    document.getElementById('welcome-file-input').value = '';
+                    loadWelcomeConfig();
+                } else {
+                    showToast(d.detail || 'Lỗi cập nhật ảnh chào mừng', 'error');
+                }
+            } catch (e) { showToast('Lỗi: ' + e.message, 'error'); }
+        }
+
+        // Khởi động kiểm tra xác thực
+        checkAuthAndInit();
+
+        // =====================================================================
+        // KIRA AI SETTINGS SCRIPT
+        // =====================================================================
+        async function loadKiraStatus() {
+            try {
+                const res = await adminFetch('/api/admin/config/kira');
+                const data = await res.json();
+                const badge = document.getElementById('kira-status-badge');
+                const input = document.getElementById('kira-key-input');
+                if (data.has_key) {
+                    if (badge) {
+                        badge.className = 'badge badge-success';
+                        badge.innerText = '🟢 Đã cấu hình Key (' + data.key_preview + ')';
+                    }
+                } else {
+                    if (badge) {
+                        badge.className = 'badge badge-warning';
+                        badge.innerText = '🟡 PIL Fallback (Chưa nhập Key)';
+                    }
+                }
+            } catch (e) { }
+        }
+
+        async function saveKiraKey() {
+            const key = document.getElementById('kira-key-input').value.trim();
+            if (!key) {
+                showToast('Vui lòng nhập Kira API Token!', 'error');
+                return;
+            }
+            try {
+                const res = await adminFetch('/api/admin/config/kira', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ kira_api_key: key, kira_enabled: true })
+                });
+                const d = await res.json();
+                showToast(d.message || 'Đã lưu cấu hình Kira AI!', 'success');
+                loadKiraStatus();
+            } catch (e) {
+                showToast('Lỗi lưu key: ' + e.message, 'error');
+            }
+        }
+
+        async function testKiraConnection() {
+            const msgBox = document.getElementById('kira-test-msg');
+            if (!msgBox) return;
+            msgBox.style.display = 'block';
+            msgBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm tra kết nối Kira AI API (kira-2.5-image)...';
+            const key = document.getElementById('kira-key-input').value.trim();
+            try {
+                const res = await adminFetch('/api/admin/test-kira', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ kira_api_key: key })
+                });
+                const d = await res.json();
+                if (d.status === 'success') {
+                    msgBox.innerHTML = '<span style="color:#10b981;"><i class="fa-solid fa-circle-check"></i> ' + d.message + '</span>';
+                } else {
+                    msgBox.innerHTML = '<span style="color:#ef4444;"><i class="fa-solid fa-circle-xmark"></i> ' + d.message + '</span>';
+                }
+            } catch (e) {
+                msgBox.innerHTML = '<span style="color:#ef4444;"><i class="fa-solid fa-circle-xmark"></i> Lỗi: ' + e.message + '</span>';
+            }
+        }
+    </script>
+</body>
+
+</html>

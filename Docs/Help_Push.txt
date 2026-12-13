@@ -1,0 +1,14 @@
+LapTop:
+
+git add .gitignore
+git commit -m "security: bỏ database và certs khỏi Git, khôi phục .gitignore"
+git push
+
+
+git config --global alias.qp '!git add . && git commit -m "$(date +"%Y-%m-%d %H:%M:%S") gpussh" && git push'
+git qp
+
+VPS:
+cd ~/LOCKET-GOLD-PTB-FULL
+git pull
+sudo systemctl restart locket

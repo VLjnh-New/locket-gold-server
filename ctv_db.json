@@ -6,7 +6,7 @@
       "name": "Ho Van Hau",
       "password": "123456",
       "status": "active",
-      "uses": 2,
+      "uses": 100,
       "created_at": "2025-01-01T00:00:00Z"
     }
   }

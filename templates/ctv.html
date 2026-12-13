@@ -51,7 +51,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Ambient background orbs */
     body::before,
     body::after {
       content: '';
@@ -91,7 +90,6 @@
       }
     }
 
-    /* Subtle grid overlay */
     .grid-overlay {
       position: fixed;
       inset: 0;
@@ -105,7 +103,6 @@
       -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
     }
 
-    /* ============ SHELL ============ */
     .shell {
       position: relative;
       z-index: 1;
@@ -113,7 +110,6 @@
       margin: 0 auto;
     }
 
-    /* ============ GLASS CARD ============ */
     .glass {
       background: var(--glass);
       backdrop-filter: blur(24px) saturate(140%);
@@ -124,7 +120,6 @@
       overflow: hidden;
     }
 
-    /* gradient hairline top border */
     .glass::before {
       content: '';
       position: absolute;
@@ -166,7 +161,6 @@
       }
     }
 
-    /* ============ TYPOGRAPHY ============ */
     .eyebrow {
       font-size: 11px;
       letter-spacing: 0.18em;
@@ -211,7 +205,6 @@
       border-radius: 999px;
     }
 
-    /* ============ LOGIN ============ */
     .login-card {
       padding: 34px 28px;
     }
@@ -250,7 +243,6 @@
       letter-spacing: 0.02em;
     }
 
-    /* ============ FORM ============ */
     .field {
       margin-bottom: 15px;
     }
@@ -343,7 +335,6 @@
       color: var(--txt);
     }
 
-    /* ============ BUTTONS ============ */
     .btn {
       width: 100%;
       padding: 15px;
@@ -422,7 +413,6 @@
       }
     }
 
-    /* ============ PROFILE HEADER ============ */
     .hero {
       padding: 22px 24px;
       display: flex;
@@ -516,7 +506,12 @@
       -webkit-text-fill-color: var(--txt-dim);
     }
 
-    /* ============ MESSAGES ============ */
+    .hero-balance.warn .val {
+      background: linear-gradient(135deg, var(--red), #ff9a6d);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
     .msg {
       margin-top: 12px;
       font-size: 13.5px;
@@ -540,7 +535,6 @@
       color: var(--red);
     }
 
-    /* ============ RESULT BOX ============ */
     .result {
       margin-top: 16px;
       padding: 16px 18px;
@@ -570,6 +564,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      word-break: break-all;
     }
 
     .result .r-row {
@@ -588,7 +583,6 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* ============ DOWNLOAD LINK ============ */
     .dl {
       display: inline-flex;
       align-items: center;
@@ -611,7 +605,6 @@
       transform: translateY(-1px);
     }
 
-    /* ============ CUSTOMER ITEM ============ */
     .cust {
       background: rgba(8, 10, 16, 0.6);
       border: 1px solid var(--stroke);
@@ -648,6 +641,7 @@
       align-items: center;
       gap: 8px;
       min-width: 0;
+      word-break: break-all;
     }
 
     .cust-name .dot {
@@ -709,7 +703,6 @@
       padding: 6px 12px;
     }
 
-    /* ============ EMPTY / FOOTER ============ */
     .empty {
       text-align: center;
       padding: 34px 12px;
@@ -733,7 +726,6 @@
       display: none !important;
     }
 
-    /* faint mono decorative label */
     .mono-tag {
       font-family: 'JetBrains Mono', monospace;
       font-size: 10.5px;
@@ -782,7 +774,7 @@
         <div class="brand-mark">⚡</div>
         <div class="brand-txt">
           <div class="b-main">Locket Gold</div>
-          <div class="b-sub">// CTV PORTAL v2.0</div>
+          <div class="b-sub">// CTV PORTAL v3.0</div>
         </div>
       </div>
 
@@ -819,9 +811,9 @@
             <div class="hero-role" id="heroRole">● online</div>
           </div>
         </div>
-        <div class="hero-balance">
-          <div class="lbl">Số dư</div>
-          <div class="val"><span id="ctvPoints">0</span><small> đ</small></div>
+        <div class="hero-balance" id="balanceBox">
+          <div class="lbl">Số lần còn lại</div>
+          <div class="val"><span id="ctvUses">0</span><small> lần</small></div>
         </div>
       </div>
 
@@ -843,11 +835,11 @@
         <div class="field">
           <label>Chọn gói <span class="hint">package</span></label>
           <select id="package" class="no-ico">
-            <option value="1m">Gói 1 Tháng — 10đ</option>
-            <option value="3m">Gói 3 Tháng — 25đ</option>
-            <option value="6m">Gói 6 Tháng — 45đ</option>
-            <option value="1y">Gói 1 Năm — 80đ</option>
-            <option value="lifetime">Gói Vĩnh Viễn — 150đ</option>
+            <option value="1m">Gói 1 Tháng</option>
+            <option value="3m">Gói 3 Tháng</option>
+            <option value="6m">Gói 6 Tháng</option>
+            <option value="1y">Gói 1 Năm</option>
+            <option value="lifetime">Gói Vĩnh Viễn</option>
           </select>
         </div>
 
@@ -906,6 +898,14 @@
       return `<span class="chip ${cls}">${label}</span>`;
     }
 
+    function setUses(n) {
+      const el = document.getElementById('ctvUses');
+      el.textContent = n ?? 0;
+      const box = document.getElementById('balanceBox');
+      if ((n ?? 0) <= 0) box.classList.add('warn');
+      else box.classList.remove('warn');
+    }
+
     async function doLogin() {
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value.trim();
@@ -927,7 +927,7 @@
         if (j.success) {
           token = j.token;
           localStorage.setItem(TOKEN_KEY, token);
-          showMain(j.name, j.points);
+          showMain(j.name, j.uses);
         } else {
           msg.textContent = '✕ ' + (j.error || 'Đăng nhập thất bại');
           msg.className = 'msg err';
@@ -938,12 +938,12 @@
       }
     }
 
-    function showMain(name, points) {
+    function showMain(name, uses) {
       document.getElementById('login').classList.add('hidden');
       document.getElementById('main').classList.remove('hidden');
       document.getElementById('ctvName').textContent = name || 'CTV';
       document.getElementById('avatar').textContent = (name || 'C').trim().charAt(0).toUpperCase();
-      document.getElementById('ctvPoints').textContent = points ?? 0;
+      setUses(uses);
       loadCustomers();
     }
 
@@ -977,7 +977,7 @@
         if (j.success) {
           msg.textContent = '✓ Kích hoạt thành công';
           msg.className = 'msg ok';
-          document.getElementById('ctvPoints').textContent = j.points_left;
+          setUses(j.uses_left);
 
           res.classList.remove('hidden');
           res.innerHTML = `
@@ -985,7 +985,8 @@
           <div class="r-user">✅ ${j.username || j.uid || ''}</div>
           <div class="r-row">
             <span class="k">Gói:</span> <b class="lime">${j.package_name || package}</b><br>
-            <span class="k">Hạn dùng:</span> <b>${j.expires_at || '—'}</b>
+            <span class="k">Hạn dùng:</span> <b>${j.expires_at || '—'}</b><br>
+            <span class="k">Còn lại:</span> <b class="lime">${j.uses_left ?? 0} lần</b>
           </div>
           <a class="dl" href="${j.download_url}" target="_blank" rel="noopener">📥 Tải DNS cho khách</a>
         </div>`;
@@ -994,7 +995,7 @@
           document.getElementById('note').value = '';
           loadCustomers();
         } else {
-          msg.textContent = '✕ ' + (j.detail || 'Đã xảy ra lỗi');
+          msg.textContent = '✕ ' + (j.detail || j.error || 'Đã xảy ra lỗi');
           msg.className = 'msg err';
         }
       } catch (e) {
@@ -1027,7 +1028,9 @@
         list.innerHTML = entries.map(([uid, u]) => `
       <div class="cust">
         <div class="cust-head">
-          <div class="cust-name"><span class="dot"></span>${u.name || uid.slice(0, 8)}</div>
+          <div class="cust-name">
+            <span class="dot"></span>${u.display_name || u.name || uid.slice(0, 8)}
+          </div>
           ${statusChip(u.status)}
         </div>
         <div class="cust-meta">
@@ -1055,7 +1058,7 @@
       fetch('/api/ctv/me', { headers: headers() })
         .then(r => {
           if (r.ok) {
-            r.json().then(j => showMain(j.name, j.points));
+            r.json().then(j => showMain(j.name, j.uses));
           } else {
             localStorage.removeItem(TOKEN_KEY);
           }

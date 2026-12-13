@@ -4501,8 +4501,10 @@ def run_servers():
 
     # 2. Chạy HTTP trên Port 8080 (hoặc PORT)
     uvicorn.run(app, host="0.0.0.0", port=port, timeout_keep_alive=65, log_level="info")
+
+
 # =====================================================================
-# PHẦN CTV ĐƠN GIẢN — CHO PHÉP CTV KÍCH HOẠT GOLD NHƯ ADMIN
+# PHẦN CTV — CƠ CHẾ SỐ LẦN KÍCH HOẠT (USES)
 # =====================================================================
 
 def _get_ctv_from_request(request: Request) -> dict | None:
@@ -4518,6 +4520,11 @@ def _get_ctv_from_request(request: Request) -> dict | None:
     return None
 
 
+def _ctv_uses(ctv: dict) -> int:
+    """Đọc số lần còn lại (tương thích DB cũ dùng points)."""
+    return int(ctv.get("uses", ctv.get("points", 0)))
+
+
 @app.post("/api/ctv/login")
 async def ctv_login(request: Request, response: Response):
     """Đăng nhập CTV bằng id + password."""
@@ -4531,10 +4538,16 @@ async def ctv_login(request: Request, response: Response):
             token = f"ctv_{ctv['id']}_secret"
             response.set_cookie("ctv_token", token, max_age=7*86400,
                                 httponly=False, samesite="lax", path="/")
-            return {"success": True, "token": token, "name": ctv["name"],
-                    "points": ctv.get("points", 0)}
-    return JSONResponse(status_code=401,
-                        content={"success": False, "error": "Sai tài khoản/mật khẩu"})
+            return {
+                "success": True,
+                "token": token,
+                "name": ctv["name"],
+                "uses": _ctv_uses(ctv),
+            }
+    return JSONResponse(
+        status_code=401,
+        content={"success": False, "error": "Sai tài khoản/mật khẩu"}
+    )
 
 
 @app.get("/api/ctv/me")
@@ -4543,7 +4556,11 @@ async def ctv_me(request: Request):
     ctv = _get_ctv_from_request(request)
     if not ctv:
         return JSONResponse(status_code=401, content={"error": "Chưa đăng nhập"})
-    return {"id": ctv["id"], "name": ctv["name"], "points": ctv.get("points", 0)}
+    return {
+        "id": ctv["id"],
+        "name": ctv["name"],
+        "uses": _ctv_uses(ctv),
+    }
 
 
 @app.get("/api/ctv/customers")
@@ -4553,14 +4570,20 @@ async def ctv_customers(request: Request):
     if not ctv:
         raise HTTPException(401, "Chưa đăng nhập")
     db = load_users_db()
-    mine = {uid: u for uid, u in db.get("users", {}).items()
-            if str(u.get("created_by", "")) == ctv["id"]}
+    mine = {}
+    for uid, u in db.get("users", {}).items():
+        if str(u.get("created_by", "")) == ctv["id"]:
+            mine[uid] = {
+                **u,
+                # Ưu tiên display_name (chuỗi CTV gõ) → name → uid
+                "display_name": u.get("display_name") or u.get("name") or uid,
+            }
     return {"customers": mine, "count": len(mine)}
 
 
 @app.post("/api/ctv/upgrade-gold")
 async def ctv_upgrade_gold(request: Request):
-    """CTV kích hoạt Gold cho khách — logic giống Admin nhưng tự gán created_by."""
+    """CTV kích hoạt Gold cho khách — mỗi lần trừ 1 lượt (uses)."""
     ctv = _get_ctv_from_request(request)
     if not ctv:
         raise HTTPException(401, "Chưa đăng nhập")
@@ -4570,18 +4593,17 @@ async def ctv_upgrade_gold(request: Request):
     package_code = body.get("package", "lifetime")
     custom_days = body.get("days")
     note = (body.get("note") or "").strip()
+
     if not target:
-        raise HTTPException(400, "Nhập link Locket")
+        raise HTTPException(400, "Nhập link Locket / username / UID")
 
-    # Bảng giá điểm — SỬA TÙY Ý
-    PRICES = {"1m": 10, "3m": 25, "6m": 45, "1y": 80,
-              "lifetime": 150, "custom": 0}
-    cost = PRICES.get(package_code, 0)
-    if package_code == "custom" and custom_days:
-        cost = int(custom_days) * 1   # 1 điểm / ngày
-
-    if ctv.get("points", 0) < cost:
-        raise HTTPException(400, f"Số dư không đủ ({ctv.get('points',0)}/{cost} điểm)")
+    # ===== KIỂM TRA SỐ LẦN =====
+    uses_left = _ctv_uses(ctv)
+    if uses_left <= 0:
+        raise HTTPException(
+            400,
+            "Đã hết lượt kích hoạt. Vui lòng liên hệ Admin để được cấp thêm."
+        )
 
     resolved = resolve_locket_user(target)
     if not resolved:
@@ -4595,26 +4617,30 @@ async def ctv_upgrade_gold(request: Request):
     if not ok:
         raise HTTPException(400, msg)
 
-    # Gán created_by + trừ điểm
+    # Gán created_by + lưu display_name + trừ 1 lượt
+    display_name = target  # giữ nguyên chuỗi CTV gõ (@username / link / UID)
     with _USERS_DB_LOCK:
         udb = load_users_db()
         udb["users"][resolved["uid"]]["created_by"] = ctv["id"]
         udb["users"][resolved["uid"]]["created_by_name"] = ctv["name"]
+        udb["users"][resolved["uid"]]["display_name"] = display_name
         save_users_db(udb)
 
         cdb = load_ctv_db()
-        cdb["ctvs"][ctv["id"]]["points"] = ctv.get("points", 0) - cost
+        cdb["ctvs"][ctv["id"]]["uses"] = uses_left - 1
+        # Dọn field cũ nếu còn
+        cdb["ctvs"][ctv["id"]].pop("points", None)
         save_ctv_db(cdb)
 
     u = load_users_db()["users"][resolved["uid"]]
     return {
         "success": True,
         "uid": resolved["uid"],
-        "username": resolved.get("username"),
+        "username": display_name,
         "package_name": u["package_name"],
         "expires_at": u["expires_at"],
-        "points_left": cdb["ctvs"][ctv["id"]]["points"],
-        "download_url": f"/api/ctv/download-dns?uid={resolved['uid']}"
+        "uses_left": cdb["ctvs"][ctv["id"]]["uses"],
+        "download_url": f"/api/ctv/download-dns?uid={resolved['uid']}",
     }
 
 
@@ -4642,5 +4668,8 @@ async def ctv_page():
         with open(p, "r", encoding="utf-8") as f:
             return HTMLResponse(f.read())
     return HTMLResponse("<h1>templates/ctv.html chưa có</h1>")
+
+
+    
 if __name__ == "__main__":
     run_servers()

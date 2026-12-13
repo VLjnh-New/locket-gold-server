@@ -25,9 +25,7 @@ git pull
 sudo systemctl restart locket
 
 
-
-
-
+Test
 
 # Kiểm tra service đang chạy ổn không
 sudo systemctl status locket

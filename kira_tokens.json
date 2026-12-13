@@ -1,0 +1,18 @@
+{
+  "model": "kira-2.5-image",
+  "active_token": "",
+  "tokens": [],
+  "exhausted_tokens": [
+    {
+      "token": "kira_2767a27dab960e436a8c8e7b5de8c1c6",
+      "removed_at": "2026-12-10 11:41:13",
+      "reason": "HTTP 402: {\"error\":{\"message\":\"Insufficient VND wallet balance (0 VND remaining). Please top up your wallet at"
+    },
+    {
+      "token": "kira_d550b7f6ad008cc857926616fbe24b53",
+      "removed_at": "2026-12-10 11:41:15",
+      "reason": "HTTP 402: {\"error\":{\"message\":\"Insufficient VND wallet balance (0 VND remaining). Please top up your wallet at"
+    }
+  ],
+  "updated_at": "2026-12-10 11:41:15"
+}

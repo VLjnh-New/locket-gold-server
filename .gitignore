@@ -1,5 +1,21 @@
 venv/
 __pycache__/
 *.pyc
+*.pyo
+
+# Dữ liệu nhạy cảm
+certs/*.key
+certs/*.crt
+certs/*.srl
+certs/backup_*/
+locket_sessions.json
+kira_tokens.json
+users_db.json
+ctv_db.json
+orders_db.json
+.env
+
+# File tạm
 *.log
 *.zip
+.DS_Store

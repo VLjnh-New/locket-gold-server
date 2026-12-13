@@ -1553,7 +1553,7 @@ def _build_user_mobileconfig_response(uid: str, u: dict) -> Response:
     dns_token = u["dns_token"]
     server_ip = SERVER_DOMAIN_OR_IP if SERVER_DOMAIN_OR_IP not in ("localhost", "127.0.0.1") else get_local_ip()
     pkg_name = u.get("package_name") or "Locket Gold"
-    u_name = u.get("name") or uid[:8]
+    u_name = u.get("display_name") or u.get("name") or uid[:8]
     safe_name = _sanitize_ascii_filename(u_name)
 
     dns_settings = {
@@ -1958,7 +1958,7 @@ async def api_user_frames_login(request: Request, response: Response):
         "success": True,
         "token": sess_token,
         "uid": uid,
-        "username": u.get("name") or (resolved.get("username") if resolved else uid[:8]),
+        "username": u.get("display_name") or u.get("name") or (resolved.get("username") if resolved else uid[:8]),
         "bound_ip": bound_ip or client_ip
     }
 
@@ -2275,7 +2275,7 @@ async def api_user_captions_login(request: Request, response: Response):
         "success": True,
         "token": sess_token,
         "uid": uid,
-        "username": u.get("name") or (resolved.get("username") if resolved else uid[:8]),
+        "username": u.get("display_name") or u.get("name") or (resolved.get("username") if resolved else uid[:8]),
         "bound_ip": expected_ip,
     }
 

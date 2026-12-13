@@ -1,0 +1,1 @@
+ssh -i ~/Downloads/doh-server.pem ubuntu@locket-gold.tuquangnam.id.vn

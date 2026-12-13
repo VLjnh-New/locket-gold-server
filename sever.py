@@ -1651,103 +1651,11 @@ async def api_admin_download_user_mobileconfig(uid: str, request: Request):
 @app.get("/tai-dns", response_class=HTMLResponse)
 @app.get("/gold", response_class=HTMLResponse)
 async def customer_dns_page():
-    return """
-    <!DOCTYPE html>
-    <html lang="vi">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Locket Gold - Tu Quang Nam Media | Tải Cấu Hình DNS</title>
-      <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-      <style>
-        body { background: #06090e; color: #fff; font-family: 'Outfit', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; margin: 0; }
-        .card { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 24px; padding: 32px 24px; max-width: 460px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5); box-sizing: border-box; }
-        .gold-icon { width: 64px; height: 64px; background: linear-gradient(135deg, #ffe066 0%, #f59e0b 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; color: #000; font-size: 30px; margin: 0 auto 18px; }
-        h1 { font-size: 23px; margin: 0 0 8px; background: linear-gradient(135deg, #ffe066 0%, #f59e0b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        p { font-size: 13.5px; color: #94a3b8; line-height: 1.5; margin: 0 0 20px; }
-        input { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.4); color: #fff; font-size: 14.5px; font-family: inherit; box-sizing: border-box; margin-bottom: 14px; outline: none; }
-        input:focus { border-color: #f59e0b; }
-        .btn-install { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(135deg, #ffe066 0%, #f59e0b 100%); color: #000; font-weight: 700; padding: 15px 20px; border-radius: 14px; border: none; cursor: pointer; font-size: 15.5px; font-family: inherit; box-shadow: 0 0 20px rgba(245, 158, 11, 0.35); transition: transform 0.2s; }
-        .btn-install:hover { transform: translateY(-2px); }
-        .btn-install:disabled { opacity: 0.6; cursor: not-allowed; }
-        .msg-box { margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 13px; display: none; text-align: left; }
-        .msg-err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
-        .msg-ok { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; }
-        .steps { text-align: left; background: rgba(0,0,0,0.3); padding: 16px; border-radius: 14px; margin-top: 20px; font-size: 12.5px; color: #cbd5e1; line-height: 1.6; }
-        .steps li { margin-bottom: 6px; }
-      </style>
-    </head>
-    <body>
-      <div class="card">
-        <div class="gold-icon"><i class="fa-solid fa-crown"></i></div>
-        <h1>Locket Gold - Tu Quang Nam Media</h1>
-        <p>Nhập link kết bạn Locket hoặc Username đã được Admin cấp quyền để tải cấu hình DNS riêng cho máy của bạn.</p>
-
-        <form onsubmit="claimDns(event)">
-          <input type="text" id="locket-target" placeholder="https://locket.cam/... hoặc @username" required>
-          <button type="submit" class="btn-install" id="btn-claim">
-            <i class="fa-brands fa-apple"></i>
-            <span>Lên Gold & Tải Cấu Hình DNS</span>
-          </button>
-        </form>
-
-        <div id="msg-box" class="msg-box"></div>
-
-        <div class="steps">
-          <b>📌 Hướng dẫn cài đặt trên iPhone (Safari):</b>
-          <ol style="padding-left: 18px; margin: 8px 0 0;">
-            <li>Nhập link acc Locket ở trên và bấm <b>Lên Gold & Tải Cấu Hình DNS</b>.</li>
-            <li>Bấm <b>Cho phép</b> khi Safari hỏi tải về hồ sơ cấu hình.</li>
-            <li>Vào <b>Cài đặt iPhone</b> &rarr; <b>Đã tải về hồ sơ</b> &rarr; Bấm <b>Cài đặt</b>.</li>
-            <li>Vào <b>Cài đặt chung</b> &rarr; <b>Giới thiệu</b> &rarr; <b>Cài đặt tin cậy chứng nhận</b> &rarr; Gạt <b>BẬT</b> cho <b>Locket Gold - Tu Quang Nam Media CA</b>.</li>
-            <li>Mở lại app Locket và tận hưởng Gold!</li>
-          </ol>
-        </div>
-      </div>
-
-      <script>
-        async function claimDns(e) {
-          e.preventDefault();
-          const target = document.getElementById('locket-target').value.trim();
-          const btn = document.getElementById('btn-claim');
-          const box = document.getElementById('msg-box');
-          if (!target) return;
-
-          btn.disabled = true;
-          btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm tra & tạo DNS...';
-          box.style.display = 'none';
-
-          try {
-            const res = await fetch('/api/gold/claim-dns', {
-              method: 'POST',
-              headers: {'Content-Type': 'application/json'},
-              body: JSON.stringify({ target: target })
-            });
-            const data = await res.json();
-            if (res.ok && data.success) {
-              box.className = 'msg-box msg-ok';
-              box.style.display = 'block';
-              box.innerHTML = `✅ Đã xác thực <b>@${data.username}</b> (${data.package_name})!<br>Đang tải file <code>${data.filename}</code>...`;
-              window.location.href = data.download_url;
-            } else {
-              box.className = 'msg-box msg-err';
-              box.style.display = 'block';
-              box.innerHTML = `❌ ${data.detail || data.message || 'Không thể tải DNS!'}`;
-            }
-          } catch (err) {
-            box.className = 'msg-box msg-err';
-            box.style.display = 'block';
-            box.innerHTML = `❌ Lỗi kết nối: ${err.message}`;
-          } finally {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fa-brands fa-apple"></i> <span>Lên Gold & Tải Cấu Hình DNS</span>';
-          }
-        }
-      </script>
-    </body>
-    </html>
-    """
+    html_path = os.path.join(BASE_DIR, "templates", "tai-dns.html")
+    if os.path.exists(html_path):
+        with open(html_path, "r", encoding="utf-8") as f:
+            return HTMLResponse(f.read())
+    return HTMLResponse("<h1>Trang tải DNS chưa được tạo</h1>")
 
 @app.post("/api/gold/claim-dns")
 async def api_claim_customer_dns(request: Request):

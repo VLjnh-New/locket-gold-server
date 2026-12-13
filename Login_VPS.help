@@ -1,1 +1,3 @@
-ssh -i ~/Downloads/doh-server.pem ubuntu@locket-gold.tuquangnam.id.vn
+cd ~/Documents/Server-LocketGold
+chmod 400 doh-server.pem
+ssh -i doh-server.pem ubuntu@locket-gold.tuquangnam.id.vn

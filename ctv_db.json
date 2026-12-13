@@ -1,0 +1,13 @@
+{
+  "admin_ids": [],
+  "ctvs": {
+    "ctv_001": {
+      "id": "ctv_001",
+      "name": "Ho Van Hau",
+      "password": "123456",
+      "status": "active",
+      "points": 100,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  }
+}

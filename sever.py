@@ -4501,6 +4501,146 @@ def run_servers():
 
     # 2. Chạy HTTP trên Port 8080 (hoặc PORT)
     uvicorn.run(app, host="0.0.0.0", port=port, timeout_keep_alive=65, log_level="info")
+# =====================================================================
+# PHẦN CTV ĐƠN GIẢN — CHO PHÉP CTV KÍCH HOẠT GOLD NHƯ ADMIN
+# =====================================================================
 
+def _get_ctv_from_request(request: Request) -> dict | None:
+    """Lấy thông tin CTV từ token trong cookie hoặc header."""
+    token = request.cookies.get("ctv_token") or \
+            request.headers.get("x-ctv-token") or ""
+    if not token:
+        return None
+    db = load_ctv_db()
+    for ctv in db.get("ctvs", {}).values():
+        if ctv.get("status") == "active" and token == f"ctv_{ctv['id']}_secret":
+            return ctv
+    return None
+
+
+@app.post("/api/ctv/login")
+async def ctv_login(request: Request, response: Response):
+    """Đăng nhập CTV bằng id + password."""
+    body = await request.json()
+    username = (body.get("username") or "").strip()
+    password = (body.get("password") or "").strip()
+    db = load_ctv_db()
+    for ctv in db.get("ctvs", {}).values():
+        if ctv.get("id") == username and ctv.get("password") == password \
+           and ctv.get("status") == "active":
+            token = f"ctv_{ctv['id']}_secret"
+            response.set_cookie("ctv_token", token, max_age=7*86400,
+                                httponly=False, samesite="lax", path="/")
+            return {"success": True, "token": token, "name": ctv["name"],
+                    "points": ctv.get("points", 0)}
+    return JSONResponse(status_code=401,
+                        content={"success": False, "error": "Sai tài khoản/mật khẩu"})
+
+
+@app.get("/api/ctv/me")
+async def ctv_me(request: Request):
+    """Lấy thông tin CTV đang đăng nhập."""
+    ctv = _get_ctv_from_request(request)
+    if not ctv:
+        return JSONResponse(status_code=401, content={"error": "Chưa đăng nhập"})
+    return {"id": ctv["id"], "name": ctv["name"], "points": ctv.get("points", 0)}
+
+
+@app.get("/api/ctv/customers")
+async def ctv_customers(request: Request):
+    """Danh sách khách do CTV này tạo."""
+    ctv = _get_ctv_from_request(request)
+    if not ctv:
+        raise HTTPException(401, "Chưa đăng nhập")
+    db = load_users_db()
+    mine = {uid: u for uid, u in db.get("users", {}).items()
+            if str(u.get("created_by", "")) == ctv["id"]}
+    return {"customers": mine, "count": len(mine)}
+
+
+@app.post("/api/ctv/upgrade-gold")
+async def ctv_upgrade_gold(request: Request):
+    """CTV kích hoạt Gold cho khách — logic giống Admin nhưng tự gán created_by."""
+    ctv = _get_ctv_from_request(request)
+    if not ctv:
+        raise HTTPException(401, "Chưa đăng nhập")
+
+    body = await request.json()
+    target = (body.get("target") or "").strip()
+    package_code = body.get("package", "lifetime")
+    custom_days = body.get("days")
+    note = (body.get("note") or "").strip()
+    if not target:
+        raise HTTPException(400, "Nhập link Locket")
+
+    # Bảng giá điểm — SỬA TÙY Ý
+    PRICES = {"1m": 10, "3m": 25, "6m": 45, "1y": 80,
+              "lifetime": 150, "custom": 0}
+    cost = PRICES.get(package_code, 0)
+    if package_code == "custom" and custom_days:
+        cost = int(custom_days) * 1   # 1 điểm / ngày
+
+    if ctv.get("points", 0) < cost:
+        raise HTTPException(400, f"Số dư không đủ ({ctv.get('points',0)}/{cost} điểm)")
+
+    resolved = resolve_locket_user(target)
+    if not resolved:
+        raise HTTPException(400, "Không tìm thấy tài khoản Locket")
+
+    # Kích hoạt (dùng lại engine có sẵn)
+    ok, msg = alias_subscriber_revenuecat(
+        "internal_mock_source", resolved["uid"],
+        package_code=package_code, custom_days=custom_days, note=note
+    )
+    if not ok:
+        raise HTTPException(400, msg)
+
+    # Gán created_by + trừ điểm
+    with _USERS_DB_LOCK:
+        udb = load_users_db()
+        udb["users"][resolved["uid"]]["created_by"] = ctv["id"]
+        udb["users"][resolved["uid"]]["created_by_name"] = ctv["name"]
+        save_users_db(udb)
+
+        cdb = load_ctv_db()
+        cdb["ctvs"][ctv["id"]]["points"] = ctv.get("points", 0) - cost
+        save_ctv_db(cdb)
+
+    u = load_users_db()["users"][resolved["uid"]]
+    return {
+        "success": True,
+        "uid": resolved["uid"],
+        "username": resolved.get("username"),
+        "package_name": u["package_name"],
+        "expires_at": u["expires_at"],
+        "points_left": cdb["ctvs"][ctv["id"]]["points"],
+        "download_url": f"/api/ctv/download-dns?uid={resolved['uid']}"
+    }
+
+
+@app.get("/api/ctv/download-dns")
+async def ctv_download_dns(uid: str, request: Request):
+    """Tải file .mobileconfig cho khách — chỉ khách của CTV này."""
+    ctv = _get_ctv_from_request(request)
+    if not ctv:
+        raise HTTPException(401, "Chưa đăng nhập")
+    db = load_users_db()
+    u = db["users"].get(uid)
+    if not u or str(u.get("created_by")) != ctv["id"]:
+        raise HTTPException(403, "Không phải khách của bạn")
+    if not u.get("dns_token"):
+        u["dns_token"] = uuid.uuid4().hex[:16]
+        save_users_db(db)
+    return _build_user_mobileconfig_response(uid, u)
+
+
+@app.get("/ctv", response_class=HTMLResponse)
+async def ctv_page():
+    """Trang HTML cho CTV."""
+    p = os.path.join(BASE_DIR, "templates", "ctv.html")
+    if os.path.exists(p):
+        with open(p, "r", encoding="utf-8") as f:
+            return HTMLResponse(f.read())
+    return HTMLResponse("<h1>templates/ctv.html chưa có</h1>")
 if __name__ == "__main__":
     run_servers()

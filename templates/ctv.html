@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CTV - Locket Gold</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif;
+         background: #0f1115; color: #e5e7eb; padding: 16px; }
+  .card { background: #1a1d24; border-radius: 12px; padding: 20px;
+          margin-bottom: 16px; max-width: 600px; margin-left: auto; margin-right: auto; }
+  h1 { font-size: 20px; margin-bottom: 12px; color: #fbbf24; }
+  h2 { font-size: 16px; margin: 16px 0 8px; }
+  input, select, button { width: 100%; padding: 12px; margin: 6px 0;
+                          border-radius: 8px; border: 1px solid #333;
+                          background: #0f1115; color: #e5e7eb; font-size: 14px; }
+  button { background: #fbbf24; color: #000; font-weight: 600;
+           cursor: pointer; border: none; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .points { font-size: 24px; color: #fbbf24; font-weight: 700; }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .item { background: #0f1115; padding: 10px; border-radius: 8px;
+          margin: 6px 0; font-size: 13px; }
+  .ok { color: #10b981; } .err { color: #ef4444; }
+  .hidden { display: none; }
+  a { color: #fbbf24; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="card">
+  <h1>CTV Đăng Nhập</h1>
+  <input id="username" placeholder="Tài khoản CTV">
+  <input id="password" type="password" placeholder="Mật khẩu">
+  <button onclick="doLogin()">Đăng nhập</button>
+  <p id="loginMsg" style="margin-top:8px"></p>
+</div>
+
+<!-- MAIN -->
+<div id="main" class="hidden">
+  <div class="card">
+    <div class="row">
+      <div>
+        <div style="font-size:12px;color:#9ca3af">Xin chào</div>
+        <div id="ctvName" style="font-size:18px;font-weight:600"></div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:12px;color:#9ca3af">Số dư</div>
+        <div class="points"><span id="ctvPoints">0</span> đ</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>➕ Kích hoạt Gold</h2>
+    <input id="target" placeholder="Link Locket / username / UID">
+    <select id="package">
+      <option value="1m">Gói 1 Tháng (10đ)</option>
+      <option value="3m">Gói 3 Tháng (25đ)</option>
+      <option value="6m">Gói 6 Tháng (45đ)</option>
+      <option value="1y">Gói 1 Năm (80đ)</option>
+      <option value="lifetime">Gói Vĩnh Viễn (150đ)</option>
+    </select>
+    <input id="note" placeholder="Ghi chú (tên khách, SĐT...)">
+    <button id="btnActivate" onclick="doActivate()">Xác nhận kích hoạt</button>
+    <div id="actMsg" style="margin-top:8px"></div>
+    <div id="actResult" class="hidden"></div>
+  </div>
+
+  <div class="card">
+    <h2>👥 Khách của tôi (<span id="custCount">0</span>)</h2>
+    <button onclick="loadCustomers()" style="background:#374151;color:#e5e7eb">
+      Tải lại
+    </button>
+    <div id="custList"></div>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <button onclick="doLogout()" style="background:#7f1d1d;color:#fff">Đăng xuất</button>
+  </div>
+</div>
+
+<script>
+const TOKEN_KEY = 'ctv_token';
+let token = localStorage.getItem(TOKEN_KEY) || '';
+
+function headers() {
+  return { 'Content-Type': 'application/json', 'x-ctv-token': token };
+}
+
+async function doLogin() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const msg = document.getElementById('loginMsg');
+  if (!username || !password) {
+    msg.textContent = 'Nhập đủ thông tin'; msg.className='err'; return;
+  }
+  const r = await fetch('/api/ctv/login', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({username, password})
+  });
+  const j = await r.json();
+  if (j.success) {
+    token = j.token;
+    localStorage.setItem(TOKEN_KEY, token);
+    showMain(j.name, j.points);
+  } else {
+    msg.textContent = j.error || 'Đăng nhập thất bại';
+    msg.className = 'err';
+  }
+}
+
+function showMain(name, points) {
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('main').classList.remove('hidden');
+  document.getElementById('ctvName').textContent = name;
+  document.getElementById('ctvPoints').textContent = points;
+  loadCustomers();
+}
+
+async function doActivate() {
+  const target = document.getElementById('target').value.trim();
+  const package = document.getElementById('package').value;
+  const note = document.getElementById('note').value.trim();
+  const msg = document.getElementById('actMsg');
+  const btn = document.getElementById('btnActivate');
+  if (!target) { msg.textContent = 'Nhập link Locket'; msg.className='err'; return; }
+  btn.disabled = true;
+  msg.textContent = 'Đang xử lý...'; msg.className = '';
+  try {
+    const r = await fetch('/api/ctv/upgrade-gold', {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({ target, package, note })
+    });
+    const j = await r.json();
+    if (j.success) {
+      msg.textContent = '✅ Kích hoạt thành công!';
+      msg.className = 'ok';
+      document.getElementById('ctvPoints').textContent = j.points_left;
+      const res = document.getElementById('actResult');
+      res.classList.remove('hidden');
+      res.innerHTML = `<div class="item">
+        <b>${j.username || j.uid}</b><br>
+        ${j.package_name} — Hạn: ${j.expires_at}<br>
+        <a href="${j.download_url}">📥 Tải DNS cho khách</a>
+      </div>`;
+      document.getElementById('target').value = '';
+      document.getElementById('note').value = '';
+      loadCustomers();
+    } else {
+      msg.textContent = '❌ ' + (j.detail || 'Lỗi');
+      msg.className = 'err';
+    }
+  } catch (e) {
+    msg.textContent = '❌ Lỗi kết nối'; msg.className = 'err';
+  }
+  btn.disabled = false;
+}
+
+async function loadCustomers() {
+  const r = await fetch('/api/ctv/customers', { headers: headers() });
+  if (r.status === 401) { localStorage.removeItem(TOKEN_KEY); location.reload(); return; }
+  const j = await r.json();
+  document.getElementById('custCount').textContent = j.count;
+  const list = document.getElementById('custList');
+  list.innerHTML = Object.entries(j.customers || {}).map(([uid, u]) => `
+    <div class="item">
+      <b>${u.name || uid.slice(0,8)}</b> — ${u.package_name || ''}<br>
+      Hạn: ${u.expires_at} · Trạng thái: ${u.status}<br>
+      <a href="/api/ctv/download-dns?uid=${uid}">📥 Tải DNS</a>
+    </div>
+  `).join('') || '<p style="color:#9ca3af">Chưa có khách</p>';
+}
+
+function doLogout() {
+  localStorage.removeItem(TOKEN_KEY);
+  location.reload();
+}
+
+// Auto login nếu có token
+if (token) {
+  fetch('/api/ctv/me', { headers: headers() }).then(r => {
+    if (r.ok) {
+      r.json().then(j => showMain(j.name, j.points));
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
+    }
+  });
+}
+</script>
+</body>
+</html>

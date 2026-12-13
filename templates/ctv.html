@@ -4,58 +4,160 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CTV - Locket Gold</title>
+  <title>CTV Portal — Locket Gold</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
     :root {
-      --bg: #0b0d12;
-      --surface: #151922;
-      --surface-2: #1c2130;
-      --border: #2a3040;
-      --text: #e5e7eb;
-      --muted: #8b93a7;
-      --gold: #fbbf24;
-      --gold-dark: #f59e0b;
-      --green: #10b981;
-      --red: #ef4444;
-      --radius: 14px;
+      --bg-0: #06070b;
+      --bg-1: #0d0f16;
+      --glass: rgba(20, 23, 34, 0.55);
+      --glass-strong: rgba(26, 30, 44, 0.75);
+      --stroke: rgba(255, 255, 255, 0.08);
+      --stroke-hover: rgba(255, 255, 255, 0.18);
+      --txt: #eef1f7;
+      --txt-dim: #8a93ab;
+      --txt-faint: #545c73;
+      --lime: #c6ff3d;
+      --lime-dim: #9fd11f;
+      --cyan: #38e8ff;
+      --violet: #a855f7;
+      --green: #2ee6a8;
+      --red: #ff4d6d;
+      --r-lg: 20px;
+      --r-md: 14px;
+      --r-sm: 10px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      min-height: 100%;
     }
 
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      background-image:
-        radial-gradient(ellipse at top left, rgba(251, 191, 36, 0.08), transparent 50%),
-        radial-gradient(ellipse at bottom right, rgba(16, 185, 129, 0.06), transparent 50%);
-      background-attachment: fixed;
-      color: var(--text);
-      padding: 20px 16px 40px;
-      min-height: 100vh;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      background: var(--bg-0);
+      color: var(--txt);
+      padding: 24px 16px 60px;
+      overflow-x: hidden;
+      position: relative;
       -webkit-font-smoothing: antialiased;
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      margin-bottom: 16px;
-      max-width: 620px;
-      margin-left: auto;
-      margin-right: auto;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-      animation: fadeUp 0.4s ease both;
+    /* Ambient background orbs */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.5;
     }
 
-    @keyframes fadeUp {
+    body::before {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(198, 255, 61, 0.22), transparent 65%);
+      top: -180px;
+      left: -160px;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(56, 232, 255, 0.16), transparent 65%);
+      bottom: -220px;
+      right: -200px;
+      animation: drift 22s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes drift {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate(60px, 40px) scale(1.12);
+      }
+    }
+
+    /* Subtle grid overlay */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      z-index: 0;
+      pointer-events: none;
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    }
+
+    /* ============ SHELL ============ */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* ============ GLASS CARD ============ */
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      border: 1px solid var(--stroke);
+      border-radius: var(--r-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* gradient hairline top border */
+    .glass::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(198, 255, 61, 0.6), rgba(56, 232, 255, 0.4), transparent);
+      opacity: 0.7;
+    }
+
+    .card {
+      padding: 24px;
+      margin-bottom: 18px;
+      animation: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .card:nth-child(2) {
+      animation-delay: 0.06s;
+    }
+
+    .card:nth-child(3) {
+      animation-delay: 0.12s;
+    }
+
+    .card:nth-child(4) {
+      animation-delay: 0.18s;
+    }
+
+    @keyframes rise {
       from {
         opacity: 0;
-        transform: translateY(12px);
+        transform: translateY(16px);
       }
 
       to {
@@ -64,299 +166,254 @@
       }
     }
 
-    h1 {
-      font-size: 22px;
-      margin-bottom: 18px;
-      color: var(--gold);
+    /* ============ TYPOGRAPHY ============ */
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--txt-faint);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .section-title {
       display: flex;
       align-items: center;
       gap: 10px;
-      letter-spacing: 0.3px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
+      color: var(--txt);
     }
 
-    h2 {
-      font-size: 16px;
-      margin: 0 0 14px;
+    .section-title .ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: rgba(198, 255, 61, 0.1);
+      border: 1px solid rgba(198, 255, 61, 0.22);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .section-title .count-pill {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--lime);
+      background: rgba(198, 255, 61, 0.1);
+      border: 1px solid rgba(198, 255, 61, 0.25);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* ============ LOGIN ============ */
+    .login-card {
+      padding: 34px 28px;
+    }
+
+    .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
-      color: #f3f4f6;
+      gap: 13px;
+      margin-bottom: 28px;
     }
 
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(140deg, var(--lime), var(--lime-dim));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      color: #06070b;
+      box-shadow: 0 0 24px rgba(198, 255, 61, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-txt .b-main {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-txt .b-sub {
+      font-size: 12px;
+      color: var(--txt-dim);
+      margin-top: 1px;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.02em;
+    }
+
+    /* ============ FORM ============ */
     .field {
-      margin-bottom: 12px;
+      margin-bottom: 15px;
     }
 
-    label {
-      display: block;
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 6px;
+    .field:last-of-type {
+      margin-bottom: 20px;
+    }
+
+    .field label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--txt-dim);
+      margin-bottom: 8px;
+    }
+
+    .field label .hint {
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--txt-faint);
       font-weight: 500;
-      letter-spacing: 0.2px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap .pre-ico {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      color: var(--txt-faint);
+      pointer-events: none;
+      transition: color 0.2s;
     }
 
     input,
-    select,
-    button {
+    select {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 14px;
+      padding: 14px 15px 14px 44px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--stroke);
+      background: rgba(8, 10, 16, 0.7);
+      color: var(--txt);
+      font-size: 14.5px;
       font-family: inherit;
-      transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s;
+      font-weight: 500;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    input.no-ico,
+    select.no-ico {
+      padding-left: 15px;
     }
 
     input::placeholder {
-      color: #5b6378;
+      color: #4a5166;
+      font-weight: 400;
     }
 
     input:focus,
     select:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.15);
+      border-color: rgba(198, 255, 61, 0.55);
+      background: rgba(12, 16, 24, 0.9);
+      box-shadow: 0 0 0 4px rgba(198, 255, 61, 0.1), 0 0 20px rgba(198, 255, 61, 0.08);
+    }
+
+    .input-wrap:focus-within .pre-ico {
+      color: var(--lime);
     }
 
     select {
       cursor: pointer;
       appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b93a7' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a93ab' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 14px center;
-      padding-right: 38px;
+      background-position: right 16px center;
+      padding-right: 42px;
     }
 
-    button {
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #1a1200;
-      font-weight: 700;
-      cursor: pointer;
+    select option {
+      background: #0d0f16;
+      color: var(--txt);
+    }
+
+    /* ============ BUTTONS ============ */
+    .btn {
+      width: 100%;
+      padding: 15px;
       border: none;
-      letter-spacing: 0.3px;
-      margin-top: 4px;
-      transition: transform 0.12s, box-shadow 0.2s, opacity 0.2s;
+      border-radius: var(--r-md);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.25s, filter 0.2s, background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      position: relative;
+      overflow: hidden;
     }
 
-    button:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(251, 191, 36, 0.3);
+    .btn-primary {
+      background: linear-gradient(135deg, var(--lime), var(--lime-dim));
+      color: #05060a;
+      box-shadow: 0 6px 24px rgba(198, 255, 61, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
 
-    button:active:not(:disabled) {
-      transform: translateY(0);
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 34px rgba(198, 255, 61, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      filter: brightness(1.05);
     }
 
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0) scale(0.99);
     }
 
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-weight: 600;
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--txt);
+      border: 1px solid var(--stroke);
     }
 
-    .btn-secondary:hover:not(:disabled) {
-      box-shadow: none;
-      border-color: #3d445a;
-      background: #232a3a;
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--stroke-hover);
     }
 
     .btn-danger {
-      background: linear-gradient(135deg, #991b1b, #7f1d1d);
-      color: #fff;
+      background: linear-gradient(135deg, rgba(255, 77, 109, 0.16), rgba(255, 77, 109, 0.08));
+      color: var(--red);
+      border: 1px solid rgba(255, 77, 109, 0.35);
     }
 
     .btn-danger:hover:not(:disabled) {
-      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.3);
+      background: linear-gradient(135deg, rgba(255, 77, 109, 0.26), rgba(255, 77, 109, 0.14));
+      box-shadow: 0 8px 26px rgba(255, 77, 109, 0.22);
     }
 
-    /* Profile header */
-    .profile {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
     }
 
-    .avatar {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 20px;
-      color: #1a1200;
-      flex-shrink: 0;
-    }
-
-    .profile-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .profile-name {
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    .profile-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .balance {
-      text-align: right;
-    }
-
-    .balance-label {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .points {
-      font-size: 26px;
-      color: var(--gold);
-      font-weight: 800;
-      line-height: 1.2;
-      letter-spacing: 0.5px;
-    }
-
-    .points small {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    /* Messages */
-    .msg {
-      margin-top: 10px;
-      font-size: 13.5px;
-      min-height: 18px;
-    }
-
-    .ok {
-      color: var(--green);
-    }
-
-    .err {
-      color: var(--red);
-    }
-
-    /* Result box */
-    .result-box {
-      background: var(--surface-2);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-left: 3px solid var(--green);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-top: 14px;
-      font-size: 13.5px;
-      line-height: 1.7;
-      animation: fadeUp 0.35s ease both;
-    }
-
-    /* Customer list */
-    .item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px 15px;
-      margin: 10px 0;
-      font-size: 13.5px;
-      line-height: 1.6;
-      transition: border-color 0.2s, transform 0.15s;
-    }
-
-    .item:hover {
-      border-color: #3d445a;
-      transform: translateX(2px);
-    }
-
-    .item b {
-      color: #f9fafb;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      text-transform: uppercase;
-    }
-
-    .badge.active {
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--green);
-    }
-
-    .badge.expired {
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--red);
-    }
-
-    .badge.pending {
-      background: rgba(251, 191, 36, 0.15);
-      color: var(--gold);
-    }
-
-    a {
-      color: var(--gold);
-      text-decoration: none;
-      font-weight: 600;
-      transition: opacity 0.2s;
-    }
-
-    a:hover {
-      opacity: 0.8;
-      text-decoration: underline;
-    }
-
-    .download-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .empty {
-      color: var(--muted);
-      text-align: center;
-      padding: 24px 0;
-      font-size: 13.5px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .logout-wrap {
-      text-align: center;
-    }
-
-    /* Loader spinner */
-    .spinner {
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(0, 0, 0, 0.25);
-      border-top-color: #1a1200;
+    .btn .spin {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(0, 0, 0, 0.3);
+      border-top-color: #05060a;
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
-      vertical-align: -2px;
-      margin-right: 6px;
     }
 
     @keyframes spin {
@@ -364,84 +421,470 @@
         transform: rotate(360deg);
       }
     }
+
+    /* ============ PROFILE HEADER ============ */
+    .hero {
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(56, 232, 255, 0.1), transparent 55%),
+        radial-gradient(circle at 0% 100%, rgba(198, 255, 61, 0.1), transparent 55%),
+        var(--glass);
+    }
+
+    .hero-user {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .hero-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #05060a;
+      background: linear-gradient(140deg, var(--lime), var(--cyan));
+      box-shadow: 0 0 22px rgba(198, 255, 61, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .hero-avatar::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 2.5px solid var(--bg-0);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .hero-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-role {
+      font-size: 11.5px;
+      color: var(--txt-dim);
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+
+    .hero-balance {
+      text-align: right;
+      padding-left: 16px;
+      border-left: 1px solid var(--stroke);
+      flex-shrink: 0;
+    }
+
+    .hero-balance .lbl {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--txt-faint);
+      font-weight: 600;
+    }
+
+    .hero-balance .val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.15;
+      background: linear-gradient(135deg, var(--lime), var(--cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-top: 2px;
+    }
+
+    .hero-balance .val small {
+      font-size: 13px;
+      -webkit-text-fill-color: var(--txt-dim);
+    }
+
+    /* ============ MESSAGES ============ */
+    .msg {
+      margin-top: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      line-height: 1.5;
+    }
+
+    .msg:empty {
+      display: none;
+    }
+
+    .msg.ok {
+      color: var(--green);
+    }
+
+    .msg.err {
+      color: var(--red);
+    }
+
+    /* ============ RESULT BOX ============ */
+    .result {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: var(--r-md);
+      background: rgba(46, 230, 168, 0.07);
+      border: 1px solid rgba(46, 230, 168, 0.28);
+      position: relative;
+      overflow: hidden;
+      animation: rise 0.4s ease both;
+    }
+
+    .result::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(var(--green), var(--cyan));
+      box-shadow: 0 0 12px var(--green);
+    }
+
+    .result .r-user {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result .r-row {
+      font-size: 13.5px;
+      color: var(--txt-dim);
+      line-height: 1.9;
+    }
+
+    .result .r-row b {
+      color: var(--txt);
+      font-weight: 600;
+    }
+
+    .result .r-row b.lime {
+      color: var(--lime);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ============ DOWNLOAD LINK ============ */
+    .dl {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 10px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      background: rgba(56, 232, 255, 0.08);
+      border: 1px solid rgba(56, 232, 255, 0.3);
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.12s;
+    }
+
+    .dl:hover {
+      background: rgba(56, 232, 255, 0.16);
+      box-shadow: 0 6px 20px rgba(56, 232, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    /* ============ CUSTOMER ITEM ============ */
+    .cust {
+      background: rgba(8, 10, 16, 0.6);
+      border: 1px solid var(--stroke);
+      border-radius: var(--r-md);
+      padding: 15px 16px;
+      margin-bottom: 11px;
+      transition: border-color 0.2s, transform 0.18s, background 0.2s;
+      position: relative;
+    }
+
+    .cust:hover {
+      border-color: rgba(198, 255, 61, 0.28);
+      background: rgba(14, 18, 27, 0.8);
+      transform: translateY(-2px);
+    }
+
+    .cust:last-child {
+      margin-bottom: 0;
+    }
+
+    .cust-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .cust-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .cust-name .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      flex-shrink: 0;
+    }
+
+    .chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip.active {
+      background: rgba(46, 230, 168, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(46, 230, 168, 0.3);
+    }
+
+    .chip.expired {
+      background: rgba(255, 77, 109, 0.12);
+      color: var(--red);
+      border: 1px solid rgba(255, 77, 109, 0.3);
+    }
+
+    .chip.pending {
+      background: rgba(198, 255, 61, 0.12);
+      color: var(--lime);
+      border: 1px solid rgba(198, 255, 61, 0.3);
+    }
+
+    .cust-meta {
+      font-size: 12.5px;
+      color: var(--txt-dim);
+      line-height: 1.9;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .cust-meta .k {
+      color: var(--txt-faint);
+    }
+
+    .cust-meta .v {
+      color: #c3cada;
+    }
+
+    .cust .dl {
+      margin-top: 11px;
+      font-size: 12px;
+      padding: 6px 12px;
+    }
+
+    /* ============ EMPTY / FOOTER ============ */
+    .empty {
+      text-align: center;
+      padding: 34px 12px;
+      color: var(--txt-faint);
+      font-size: 13.5px;
+    }
+
+    .empty .big {
+      font-size: 34px;
+      margin-bottom: 10px;
+      opacity: 0.5;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--stroke), transparent);
+      margin: 4px 0 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* faint mono decorative label */
+    .mono-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      color: var(--txt-faint);
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 20px 18px;
+      }
+
+      .login-card {
+        padding: 26px 20px;
+      }
+
+      .hero {
+        padding: 18px 18px;
+      }
+
+      .hero-balance {
+        padding-left: 12px;
+      }
+
+      .hero-balance .val {
+        font-size: 22px;
+      }
+
+      .hero-avatar {
+        width: 46px;
+        height: 46px;
+      }
+    }
   </style>
 </head>
 
 <body>
+  <div class="grid-overlay"></div>
 
-  <!-- LOGIN -->
-  <div id="login" class="card">
-    <h1>🔐 CTV Đăng Nhập</h1>
-    <div class="field">
-      <label for="username">Tài khoản CTV</label>
-      <input id="username" placeholder="Nhập tài khoản..." autocomplete="username">
+  <div class="shell">
+
+    <!-- ================= LOGIN ================= -->
+    <div id="login" class="glass card login-card">
+      <div class="brand">
+        <div class="brand-mark">⚡</div>
+        <div class="brand-txt">
+          <div class="b-main">Locket Gold</div>
+          <div class="b-sub">// CTV PORTAL v2.0</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Tài khoản <span class="hint">ctv_id</span></label>
+        <div class="input-wrap">
+          <span class="pre-ico">👤</span>
+          <input id="username" placeholder="Nhập tài khoản CTV..." autocomplete="username">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Mật khẩu <span class="hint">•••</span></label>
+        <div class="input-wrap">
+          <span class="pre-ico">🔑</span>
+          <input id="password" type="password" placeholder="Nhập mật khẩu..." autocomplete="current-password">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="doLogin()">Đăng nhập hệ thống</button>
+      <p id="loginMsg" class="msg"></p>
     </div>
-    <div class="field">
-      <label for="password">Mật khẩu</label>
-      <input id="password" type="password" placeholder="Nhập mật khẩu..." autocomplete="current-password">
-    </div>
-    <button onclick="doLogin()">Đăng nhập</button>
-    <p id="loginMsg" class="msg"></p>
-  </div>
 
-  <!-- MAIN -->
-  <div id="main" class="hidden">
+    <!-- ================= MAIN ================= -->
+    <div id="main" class="hidden">
 
-    <!-- Profile -->
-    <div class="card">
-      <div class="profile">
-        <div class="profile-info">
-          <div class="avatar" id="avatar">?</div>
-          <div>
-            <div class="profile-sub">Xin chào, CTV</div>
-            <div id="ctvName" class="profile-name"></div>
+      <!-- HERO / PROFILE -->
+      <div class="glass card hero" style="padding:22px 24px">
+        <div class="hero-user">
+          <div class="hero-avatar" id="avatar">?</div>
+          <div style="min-width:0">
+            <div class="mono-tag">Cộng tác viên</div>
+            <div class="hero-name" id="ctvName"></div>
+            <div class="hero-role" id="heroRole">● online</div>
           </div>
         </div>
-        <div class="balance">
-          <div class="balance-label">Số dư</div>
-          <div class="points"><span id="ctvPoints">0</span><small> đ</small></div>
+        <div class="hero-balance">
+          <div class="lbl">Số dư</div>
+          <div class="val"><span id="ctvPoints">0</span><small> đ</small></div>
         </div>
       </div>
-    </div>
 
-    <!-- Activate -->
-    <div class="card">
-      <h2>➕ Kích hoạt Gold</h2>
-      <div class="field">
-        <label for="target">Link Locket / Username / UID</label>
-        <input id="target" placeholder="https://locket.cam/... hoặc @username">
+      <!-- ACTIVATE -->
+      <div class="glass card">
+        <div class="section-title">
+          <span class="ico">⚡</span>
+          Kích hoạt Gold
+        </div>
+
+        <div class="field">
+          <label>Link Locket / Username / UID</label>
+          <div class="input-wrap">
+            <span class="pre-ico">🔗</span>
+            <input id="target" placeholder="https://locket.cam/... hoặc @username">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Chọn gói <span class="hint">package</span></label>
+          <select id="package" class="no-ico">
+            <option value="1m">Gói 1 Tháng — 10đ</option>
+            <option value="3m">Gói 3 Tháng — 25đ</option>
+            <option value="6m">Gói 6 Tháng — 45đ</option>
+            <option value="1y">Gói 1 Năm — 80đ</option>
+            <option value="lifetime">Gói Vĩnh Viễn — 150đ</option>
+          </select>
+        </div>
+
+        <div class="field" style="margin-bottom:20px">
+          <label>Ghi chú <span class="hint">tùy chọn</span></label>
+          <div class="input-wrap">
+            <span class="pre-ico">📝</span>
+            <input id="note" placeholder="Tên khách, SĐT...">
+          </div>
+        </div>
+
+        <button id="btnActivate" class="btn btn-primary" onclick="doActivate()">
+          Xác nhận kích hoạt
+        </button>
+        <div id="actMsg" class="msg"></div>
+        <div id="actResult" class="hidden"></div>
       </div>
-      <div class="field">
-        <label for="package">Chọn gói</label>
-        <select id="package">
-          <option value="1m">Gói 1 Tháng — 10đ</option>
-          <option value="3m">Gói 3 Tháng — 25đ</option>
-          <option value="6m">Gói 6 Tháng — 45đ</option>
-          <option value="1y">Gói 1 Năm — 80đ</option>
-          <option value="lifetime">Gói Vĩnh Viễn — 150đ</option>
-        </select>
+
+      <!-- CUSTOMERS -->
+      <div class="glass card">
+        <div class="section-title">
+          <span class="ico">👥</span>
+          Khách của tôi
+          <span class="count-pill" id="custCount">0</span>
+        </div>
+        <button class="btn btn-ghost" onclick="loadCustomers()" style="margin-bottom:16px">
+          🔄 Tải lại danh sách
+        </button>
+        <div id="custList"></div>
       </div>
-      <div class="field">
-        <label for="note">Ghi chú</label>
-        <input id="note" placeholder="Tên khách, SĐT...">
+
+      <!-- LOGOUT -->
+      <div class="glass card" style="padding:18px 24px">
+        <button class="btn btn-danger" onclick="doLogout()">Đăng xuất</button>
       </div>
-      <button id="btnActivate" onclick="doActivate()">Xác nhận kích hoạt</button>
-      <div id="actMsg" class="msg"></div>
-      <div id="actResult" class="hidden"></div>
-    </div>
 
-    <!-- Customers -->
-    <div class="card">
-      <h2>👥 Khách của tôi <span style="color:var(--gold)">(<span id="custCount">0</span>)</span></h2>
-      <button class="btn-secondary" onclick="loadCustomers()">🔄 Tải lại danh sách</button>
-      <div id="custList"></div>
     </div>
-
-    <!-- Logout -->
-    <div class="card logout-wrap">
-      <button class="btn-danger" onclick="doLogout()">Đăng xuất</button>
-    </div>
-
   </div>
 
   <script>
@@ -452,15 +895,15 @@
       return { 'Content-Type': 'application/json', 'x-ctv-token': token };
     }
 
-    function statusBadge(status) {
+    function statusChip(status) {
       const s = (status || '').toLowerCase();
-      let cls = 'pending', label = status || 'Không rõ';
+      let cls = 'pending', label = status || 'N/A';
       if (s.includes('active') || s.includes('hoạt') || s === 'ok' || s.includes('gold')) {
         cls = 'active'; label = 'Hoạt động';
       } else if (s.includes('expire') || s.includes('hết') || s.includes('hạn')) {
         cls = 'expired'; label = 'Hết hạn';
       }
-      return `<span class="badge ${cls}">${label}</span>`;
+      return `<span class="chip ${cls}">${label}</span>`;
     }
 
     async function doLogin() {
@@ -468,11 +911,11 @@
       const password = document.getElementById('password').value.trim();
       const msg = document.getElementById('loginMsg');
       if (!username || !password) {
-        msg.textContent = 'Vui lòng nhập đầy đủ thông tin';
+        msg.textContent = '⚠ Vui lòng nhập đầy đủ thông tin';
         msg.className = 'msg err';
         return;
       }
-      msg.textContent = 'Đang đăng nhập...';
+      msg.textContent = 'Đang xác thực...';
       msg.className = 'msg';
       try {
         const r = await fetch('/api/ctv/login', {
@@ -486,11 +929,11 @@
           localStorage.setItem(TOKEN_KEY, token);
           showMain(j.name, j.points);
         } else {
-          msg.textContent = j.error || 'Đăng nhập thất bại';
+          msg.textContent = '✕ ' + (j.error || 'Đăng nhập thất bại');
           msg.className = 'msg err';
         }
       } catch (e) {
-        msg.textContent = 'Lỗi kết nối máy chủ';
+        msg.textContent = '✕ Lỗi kết nối máy chủ';
         msg.className = 'msg err';
       }
     }
@@ -513,13 +956,13 @@
       const res = document.getElementById('actResult');
 
       if (!target) {
-        msg.textContent = 'Vui lòng nhập link Locket';
+        msg.textContent = '⚠ Vui lòng nhập link Locket';
         msg.className = 'msg err';
         return;
       }
 
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span>Đang xử lý...';
+      btn.innerHTML = '<span class="spin"></span> Đang xử lý...';
       msg.textContent = '';
       res.classList.add('hidden');
 
@@ -532,30 +975,30 @@
         const j = await r.json();
 
         if (j.success) {
-          msg.textContent = '✅ Kích hoạt thành công!';
+          msg.textContent = '✓ Kích hoạt thành công';
           msg.className = 'msg ok';
           document.getElementById('ctvPoints').textContent = j.points_left;
 
           res.classList.remove('hidden');
           res.innerHTML = `
-        <div class="result-box">
-          <b style="font-size:15px">${j.username || j.uid || ''}</b><br>
-          Gói: <b style="color:var(--gold)">${j.package_name || package}</b><br>
-          Hạn dùng: <b>${j.expires_at || '—'}</b><br>
-          <a class="download-link" href="${j.download_url}" target="_blank" rel="noopener">
-            📥 Tải DNS cho khách
-          </a>
+        <div class="result">
+          <div class="r-user">✅ ${j.username || j.uid || ''}</div>
+          <div class="r-row">
+            <span class="k">Gói:</span> <b class="lime">${j.package_name || package}</b><br>
+            <span class="k">Hạn dùng:</span> <b>${j.expires_at || '—'}</b>
+          </div>
+          <a class="dl" href="${j.download_url}" target="_blank" rel="noopener">📥 Tải DNS cho khách</a>
         </div>`;
 
           document.getElementById('target').value = '';
           document.getElementById('note').value = '';
           loadCustomers();
         } else {
-          msg.textContent = '❌ ' + (j.detail || 'Đã xảy ra lỗi');
+          msg.textContent = '✕ ' + (j.detail || 'Đã xảy ra lỗi');
           msg.className = 'msg err';
         }
       } catch (e) {
-        msg.textContent = '❌ Lỗi kết nối máy chủ';
+        msg.textContent = '✕ Lỗi kết nối máy chủ';
         msg.className = 'msg err';
       }
 
@@ -577,25 +1020,25 @@
 
         const entries = Object.entries(j.customers || {});
         if (!entries.length) {
-          list.innerHTML = '<p class="empty">Chưa có khách hàng nào</p>';
+          list.innerHTML = '<div class="empty"><div class="big">📭</div>Chưa có khách hàng nào</div>';
           return;
         }
 
         list.innerHTML = entries.map(([uid, u]) => `
-      <div class="item">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-          <b>${u.name || uid.slice(0, 8)}</b>
-          ${statusBadge(u.status)}
+      <div class="cust">
+        <div class="cust-head">
+          <div class="cust-name"><span class="dot"></span>${u.name || uid.slice(0, 8)}</div>
+          ${statusChip(u.status)}
         </div>
-        <div style="margin-top:6px;color:var(--muted)">
-          ${u.package_name ? 'Gói: <b style="color:#cbd5e1">' + u.package_name + '</b><br>' : ''}
-          Hạn: <b style="color:#cbd5e1">${u.expires_at || '—'}</b>
+        <div class="cust-meta">
+          ${u.package_name ? '<span class="k">Gói:</span> <span class="v">' + u.package_name + '</span><br>' : ''}
+          <span class="k">Hạn:</span> <span class="v">${u.expires_at || '—'}</span>
         </div>
-        <a class="download-link" href="/api/ctv/download-dns?uid=${uid}">📥 Tải DNS</a>
+        <a class="dl" href="/api/ctv/download-dns?uid=${uid}">📥 Tải DNS</a>
       </div>
     `).join('');
       } catch (e) {
-        list.innerHTML = '<p class="empty">Không tải được danh sách khách</p>';
+        list.innerHTML = '<div class="empty">⚠ Không tải được danh sách khách</div>';
       }
     }
 
@@ -604,12 +1047,10 @@
       location.reload();
     }
 
-    // Enter để đăng nhập
     document.getElementById('password').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') doLogin();
     });
 
-    // Auto login nếu có token
     if (token) {
       fetch('/api/ctv/me', { headers: headers() })
         .then(r => {

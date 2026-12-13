@@ -23,3 +23,17 @@ ssh -i doh-server.pem ubuntu@locket-gold.tuquangnam.id.vn
 cd ~/LOCKET-GOLD-PTB-FULL
 git pull
 sudo systemctl restart locket
+
+
+
+
+
+
+# Kiểm tra service đang chạy ổn không
+sudo systemctl status locket
+
+# Xem log realtime xem có lỗi không
+sudo journalctl -u locket -n 50 --no-pager
+
+# Kiểm tra git đã pull đúng commit chưa
+cd ~/LOCKET-GOLD-PTB-FULL && git log --oneline -3

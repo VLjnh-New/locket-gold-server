@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý CTV — Admin</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+        :root {
+            --bg-0: #06070b;
+            --glass: rgba(20, 23, 34, 0.55);
+            --stroke: rgba(255, 255, 255, 0.08);
+            --txt: #eef1f7;
+            --txt-dim: #8a93ab;
+            --txt-faint: #545c73;
+            --lime: #c6ff3d;
+            --lime-dim: #9fd11f;
+            --cyan: #38e8ff;
+            --green: #2ee6a8;
+            --red: #ff4d6d;
+            --orange: #ffa23d;
+            --r-lg: 20px;
+            --r-md: 14px;
+            --r-sm: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            font-family: 'Space Grotesk', system-ui, sans-serif;
+            background: var(--bg-0);
+            color: var(--txt);
+            padding: 24px 16px 60px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 520px;
+            height: 520px;
+            border-radius: 50%;
+            filter: blur(110px);
+            background: radial-gradient(circle, rgba(198, 255, 61, 0.18), transparent 65%);
+            top: -180px;
+            left: -160px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .shell {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(24px) saturate(140%);
+            -webkit-backdrop-filter: blur(24px) saturate(140%);
+            border: 1px solid var(--stroke);
+            border-radius: var(--r-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(198, 255, 61, 0.6), rgba(56, 232, 255, 0.4), transparent);
+            opacity: 0.7;
+        }
+
+        .card {
+            padding: 24px;
+            margin-bottom: 18px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand-mark {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            background: linear-gradient(140deg, var(--lime), var(--lime-dim));
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            color: #06070b;
+            box-shadow: 0 0 24px rgba(198, 255, 61, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .brand-txt .b-main {
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .brand-txt .b-sub {
+            font-size: 12px;
+            color: var(--txt-dim);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .stat {
+            padding: 18px;
+            border-radius: var(--r-md);
+            background: rgba(8, 10, 16, 0.6);
+            border: 1px solid var(--stroke);
+        }
+
+        .stat .lbl {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--txt-faint);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .stat .val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 26px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--lime), var(--cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: var(--r-md);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.12s, box-shadow 0.25s, filter 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--lime), var(--lime-dim));
+            color: #05060a;
+            box-shadow: 0 6px 24px rgba(198, 255, 61, 0.28);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 34px rgba(198, 255, 61, 0.42);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--txt);
+            border: 1px solid var(--stroke);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-danger {
+            background: rgba(255, 77, 109, 0.12);
+            color: var(--red);
+            border: 1px solid rgba(255, 77, 109, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 77, 109, 0.2);
+        }
+
+        .btn-sm {
+            padding: 7px 12px;
+            font-size: 12.5px;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .search-row input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 15px;
+            border-radius: var(--r-md);
+            border: 1px solid var(--stroke);
+            background: rgba(8, 10, 16, 0.7);
+            color: var(--txt);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .search-row input:focus {
+            border-color: rgba(198, 255, 61, 0.55);
+            box-shadow: 0 0 0 4px rgba(198, 255, 61, 0.1);
+        }
+
+        .ctv-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 14px;
+        }
+
+        .ctv-item {
+            background: rgba(8, 10, 16, 0.6);
+            border: 1px solid var(--stroke);
+            border-radius: var(--r-md);
+            padding: 18px;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+
+        .ctv-item:hover {
+            border-color: rgba(198, 255, 61, 0.28);
+            transform: translateY(-2px);
+        }
+
+        .ctv-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .ctv-name {
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            word-break: break-all;
+        }
+
+        .ctv-id {
+            font-size: 11.5px;
+            color: var(--txt-dim);
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 2px;
+        }
+
+        .chip {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .chip.active {
+            background: rgba(46, 230, 168, 0.12);
+            color: var(--green);
+            border: 1px solid rgba(46, 230, 168, 0.3);
+        }
+
+        .chip.inactive {
+            background: rgba(138, 147, 171, 0.12);
+            color: var(--txt-dim);
+            border: 1px solid rgba(138, 147, 171, 0.3);
+        }
+
+        .chip.locked {
+            background: rgba(255, 77, 109, 0.12);
+            color: var(--red);
+            border: 1px solid rgba(255, 77, 109, 0.3);
+        }
+
+        .ctv-meta {
+            font-size: 12.5px;
+            color: var(--txt-dim);
+            line-height: 1.9;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 12px;
+        }
+
+        .ctv-meta .k {
+            color: var(--txt-faint);
+        }
+
+        .ctv-meta .v {
+            color: #c3cada;
+        }
+
+        .ctv-meta .v.lime {
+            color: var(--lime);
+            font-weight: 700;
+        }
+
+        .ctv-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-bg.show {
+            display: flex;
+        }
+
+        .modal {
+            background: #0d0f16;
+            border: 1px solid var(--stroke);
+            border-radius: var(--r-lg);
+            padding: 26px;
+            width: 100%;
+            max-width: 460px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h3 {
+            font-size: 18px;
+            margin-bottom: 18px;
+            font-weight: 700;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--txt-dim);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: var(--r-md);
+            border: 1px solid var(--stroke);
+            background: rgba(8, 10, 16, 0.7);
+            color: var(--txt);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: rgba(198, 255, 61, 0.55);
+            box-shadow: 0 0 0 3px rgba(198, 255, 61, 0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .msg {
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .msg.ok {
+            color: var(--green);
+        }
+
+        .msg.err {
+            color: var(--red);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px 12px;
+            color: var(--txt-faint);
+        }
+
+        .empty .big {
+            font-size: 40px;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            .ctv-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .topbar {
+                padding: 16px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shell">
+
+        <!-- TOPBAR -->
+        <div class="glass topbar">
+            <div class="brand">
+                <div class="brand-mark">👥</div>
+                <div class="brand-txt">
+                    <div class="b-main">Quản lý CTV</div>
+                    <div class="b-sub">// ADMIN PANEL</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px">
+                <button class="btn btn-ghost" onclick="loadList()">🔄 Tải lại</button>
+                <button class="btn btn-primary" onclick="openAdd()">➕ Thêm CTV</button>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats" id="statsBox"></div>
+
+        <!-- LIST -->
+        <div class="glass card">
+            <div class="search-row">
+                <input id="searchInput" placeholder="🔍 Tìm theo ID hoặc tên CTV..." oninput="renderList()">
+            </div>
+            <div id="listBox"></div>
+            <div id="listMsg" class="msg"></div>
+        </div>
+
+    </div>
+
+    <!-- MODAL: ADD / EDIT -->
+    <div id="modalBg" class="modal-bg" onclick="if(event.target===this)closeModal()">
+        <div class="modal">
+            <h3 id="modalTitle">Thêm CTV</h3>
+            <input type="hidden" id="f-mode">
+            <input type="hidden" id="f-origId">
+
+            <div class="field">
+                <label>ID CTV <span style="color:var(--txt-faint);text-transform:none">(vd ctv_002)</span></label>
+                <input id="f-id" placeholder="ctv_002">
+            </div>
+            <div class="field">
+                <label>Tên</label>
+                <input id="f-name" placeholder="Nguyễn Văn A">
+            </div>
+            <div class="field">
+                <label>Mật khẩu</label>
+                <input id="f-pass" placeholder="••••••">
+            </div>
+            <div class="field">
+                <label>Số lần kích hoạt</label>
+                <input id="f-uses" type="number" min="0" value="3">
+            </div>
+            <div class="field" id="statusField">
+                <label>Trạng thái</label>
+                <select id="f-status">
+                    <option value="active">Hoạt động</option>
+                    <option value="inactive">Tạm khoá</option>
+                    <option value="locked">Khoá</option>
+                </select>
+            </div>
+
+            <div id="modalMsg" class="msg"></div>
+
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal()">Huỷ</button>
+                <button class="btn btn-primary" id="modalSaveBtn" onclick="saveForm()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD USES -->
+    <div id="usesModalBg" class="modal-bg" onclick="if(event.target===this)closeUsesModal()">
+        <div class="modal">
+            <h3 id="usesModalTitle">Cấp thêm lượt</h3>
+            <input type="hidden" id="u-id">
+            <div class="field">
+                <label>Số lượt cấp thêm</label>
+                <input id="u-amount" type="number" min="1" value="10">
+            </div>
+            <div id="usesModalMsg" class="msg"></div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeUsesModal()">Huỷ</button>
+                <button class="btn btn-primary" onclick="saveUses()">Cấp</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CUSTOMERS -->
+    <div id="custModalBg" class="modal-bg" onclick="if(event.target===this)closeCustModal()">
+        <div class="modal" style="max-width:560px">
+            <h3 id="custModalTitle">Khách của CTV</h3>
+            <div id="custList" style="max-height:60vh;overflow-y:auto"></div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeCustModal()">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TOKEN_KEY = 'admin_token';
+        let TOKEN = localStorage.getItem(TOKEN_KEY) || '';
+        let ctvs = [];
+
+        function headers() {
+            return { 'Content-Type': 'application/json', 'x-admin-token': TOKEN };
+        }
+
+        async function loadList() {
+            try {
+                const r = await fetch('/api/admin/ctv/list', { headers: headers() });
+                if (r.status === 401) {
+                    document.getElementById('listMsg').textContent = '⚠ Chưa đăng nhập admin. Hãy đăng nhập ở trang /admin trước.';
+                    document.getElementById('listMsg').className = 'msg err';
+                    return;
+                }
+                const j = await r.json();
+                ctvs = j.ctvs || [];
+                renderStats(j.stats);
+                renderList();
+            } catch (e) {
+                document.getElementById('listMsg').textContent = '✕ Lỗi kết nối máy chủ';
+                document.getElementById('listMsg').className = 'msg err';
+            }
+        }
+
+        function renderStats(s) {
+            if (!s) return;
+            document.getElementById('statsBox').innerHTML = `
+        <div class="stat"><div class="lbl">Tổng CTV</div><div class="val">${s.total_ctv}</div></div>
+        <div class="stat"><div class="lbl">Đang hoạt động</div><div class="val">${s.active_ctv}</div></div>
+        <div class="stat"><div class="lbl">Tổng lượt còn</div><div class="val">${s.total_uses}</div></div>
+        <div class="stat"><div class="lbl">Tổng khách</div><div class="val">${s.total_customers}</div></div>
+      `;
+        }
+
+        function statusChip(s) {
+            const map = {
+                active: '<span class="chip active">Hoạt động</span>',
+                inactive: '<span class="chip inactive">Tạm khoá</span>',
+                locked: '<span class="chip locked">Khoá</span>',
+            };
+            return map[s] || `<span class="chip inactive">${s || 'N/A'}</span>`;
+        }
+
+        function renderList() {
+            const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+            const filtered = q
+                ? ctvs.filter(c => (c.id || '').toLowerCase().includes(q) || (c.name || '').toLowerCase().includes(q))
+                : ctvs;
+
+            const box = document.getElementById('listBox');
+            if (!filtered.length) {
+                box.innerHTML = '<div class="empty"><div class="big">📭</div>Không có CTV nào</div>';
+                return;
+            }
+
+            box.innerHTML = `<div class="ctv-grid">${filtered.map(c => `
+        <div class="ctv-item">
+          <div class="ctv-head">
+            <div>
+              <div class="ctv-name">${escapeHtml(c.name || 'CTV')}</div>
+              <div class="ctv-id">${escapeHtml(c.id)}</div>
+            </div>
+            ${statusChip(c.status)}
+          </div>
+          <div class="ctv-meta">
+            <span class="k">Lượt còn:</span> <span class="v lime">${c.uses} lần</span><br>
+            <span class="k">Khách:</span> <span class="v">${c.customer_count} người</span><br>
+            <span class="k">Tạo:</span> <span class="v">${(c.created_at || '').slice(0, 10) || '—'}</span>
+          </div>
+          <div class="ctv-actions">
+            <button class="btn btn-primary btn-sm" onclick="openAddUses('${c.id}','${escapeHtml(c.name)}')">➕ Cấp lượt</button>
+            <button class="btn btn-ghost btn-sm" onclick="openEdit('${c.id}')">✏️ Sửa</button>
+            <button class="btn btn-ghost btn-sm" onclick="showCustomers('${c.id}','${escapeHtml(c.name)}')">👥 Khách</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCtv('${c.id}')">🗑️ Xoá</button>
+          </div>
+        </div>
+      `).join('')}</div>`;
+        }
+
+        function escapeHtml(s) {
+            return String(s || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // ===== ADD =====
+        function openAdd() {
+            document.getElementById('modalTitle').textContent = 'Thêm CTV';
+            document.getElementById('f-mode').value = 'add';
+            document.getElementById('f-origId').value = '';
+            document.getElementById('f-id').value = '';
+            document.getElementById('f-name').value = '';
+            document.getElementById('f-pass').value = '';
+            document.getElementById('f-uses').value = '3';
+            document.getElementById('f-id').disabled = false;
+            document.getElementById('statusField').style.display = 'none';
+            document.getElementById('modalMsg').textContent = '';
+            document.getElementById('modalBg').classList.add('show');
+        }
+
+        // ===== EDIT =====
+        function openEdit(cid) {
+            const c = ctvs.find(x => x.id === cid);
+            if (!c) return;
+            document.getElementById('modalTitle').textContent = 'Sửa CTV';
+            document.getElementById('f-mode').value = 'edit';
+            document.getElementById('f-origId').value = cid;
+            document.getElementById('f-id').value = cid;
+            document.getElementById('f-name').value = c.name || '';
+            document.getElementById('f-pass').value = '';
+            document.getElementById('f-uses').value = c.uses;
+            document.getElementById('f-id').disabled = true;
+            document.getElementById('statusField').style.display = 'block';
+            document.getElementById('f-status').value = c.status || 'active';
+            document.getElementById('modalMsg').textContent = '';
+            document.getElementById('modalMsg').className = 'msg';
+            document.getElementById('modalBg').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('modalBg').classList.remove('show');
+        }
+
+        async function saveForm() {
+            const mode = document.getElementById('f-mode').value;
+            const cid = document.getElementById('f-id').value.trim();
+            const name = document.getElementById('f-name').value.trim();
+            const pass = document.getElementById('f-pass').value.trim();
+            const uses = parseInt(document.getElementById('f-uses').value || '0', 10);
+            const status = document.getElementById('f-status').value;
+
+            const msg = document.getElementById('modalMsg');
+
+            if (!cid || !name) {
+                msg.textContent = '⚠ Nhập đủ ID và tên';
+                msg.className = 'msg err';
+                return;
+            }
+            if (mode === 'add' && !pass) {
+                msg.textContent = '⚠ Nhập mật khẩu';
+                msg.className = 'msg err';
+                return;
+            }
+
+            const btn = document.getElementById('modalSaveBtn');
+            btn.disabled = true;
+            btn.textContent = 'Đang lưu...';
+
+            try {
+                let url, body;
+                if (mode === 'add') {
+                    url = '/api/admin/ctv/add';
+                    body = { id: cid, name, password: pass, uses };
+                } else {
+                    url = '/api/admin/ctv/update';
+                    body = { id: cid, name, uses, status };
+                    if (pass) body.password = pass;
+                }
+
+                const r = await fetch(url, {
+                    method: 'POST',
+                    headers: headers(),
+                    body: JSON.stringify(body)
+                });
+                const j = await r.json();
+
+                if (r.ok) {
+                    closeModal();
+                    loadList();
+                } else {
+                    msg.textContent = '✕ ' + (j.detail || j.error || 'Lỗi');
+                    msg.className = 'msg err';
+                }
+            } catch (e) {
+                msg.textContent = '✕ Lỗi kết nối';
+                msg.className = 'msg err';
+            }
+
+            btn.disabled = false;
+            btn.textContent = 'Lưu';
+        }
+
+        // ===== ADD USES =====
+        function openAddUses(cid, name) {
+            document.getElementById('usesModalTitle').textContent = `Cấp thêm lượt — ${name}`;
+            document.getElementById('u-id').value = cid;
+            document.getElementById('u-amount').value = '10';
+            document.getElementById('usesModalMsg').textContent = '';
+            document.getElementById('usesModalBg').classList.add('show');
+        }
+
+        function closeUsesModal() {
+            document.getElementById('usesModalBg').classList.remove('show');
+        }
+
+        async function saveUses() {
+            const cid = document.getElementById('u-id').value;
+            const amount = parseInt(document.getElementById('u-amount').value || '0', 10);
+            const msg = document.getElementById('usesModalMsg');
+
+            if (amount <= 0) {
+                msg.textContent = '⚠ Số lượt phải > 0';
+                msg.className = 'msg err';
+                return;
+            }
+
+            try {
+                const r = await fetch('/api/admin/ctv/add-uses', {
+                    method: 'POST',
+                    headers: headers(),
+                    body: JSON.stringify({ id: cid, amount })
+                });
+                const j = await r.json();
+                if (r.ok) {
+                    closeUsesModal();
+                    loadList();
+                } else {
+                    msg.textContent = '✕ ' + (j.detail || j.error || 'Lỗi');
+                    msg.className = 'msg err';
+                }
+            } catch (e) {
+                msg.textContent = '✕ Lỗi kết nối';
+                msg.className = 'msg err';
+            }
+        }
+
+        // ===== DELETE =====
+        async function deleteCtv(cid) {
+            if (!confirm(`Xoá CTV "${cid}"? Hành động không hoàn tác.`)) return;
+            try {
+                const r = await fetch('/api/admin/ctv/delete', {
+                    method: 'POST',
+                    headers: headers(),
+                    body: JSON.stringify({ id: cid })
+                });
+                if (r.ok) loadList();
+                else {
+                    const j = await r.json();
+                    alert('Lỗi: ' + (j.detail || j.error));
+                }
+            } catch (e) {
+                alert('Lỗi kết nối');
+            }
+        }
+
+        // ===== CUSTOMERS =====
+        function closeCustModal() {
+            document.getElementById('custModalBg').classList.remove('show');
+        }
+
+        async function showCustomers(cid, name) {
+            document.getElementById('custModalTitle').textContent = `Khách của ${name} (${cid})`;
+            document.getElementById('custList').innerHTML = 'Đang tải...';
+            document.getElementById('custModalBg').classList.add('show');
+
+            try {
+                const r = await fetch(`/api/admin/ctv/${encodeURIComponent(cid)}/customers`, { headers: headers() });
+                const j = await r.json();
+                const entries = Object.entries(j.customers || {});
+                if (!entries.length) {
+                    document.getElementById('custList').innerHTML = '<div class="empty"><div class="big">📭</div>Chưa có khách</div>';
+                    return;
+                }
+                document.getElementById('custList').innerHTML = entries.map(([uid, u]) => `
+          <div style="padding:12px;border:1px solid var(--stroke);border-radius:10px;margin-bottom:8px">
+            <div style="font-weight:700">${escapeHtml(u.display_name || u.name || uid)}</div>
+            <div style="font-size:11.5px;color:var(--txt-dim);font-family:monospace;margin-top:4px">
+              UID: ${escapeHtml(uid.slice(0, 16))}...<br>
+              Gói: ${escapeHtml(u.package_name || '—')}<br>
+              Hạn: ${escapeHtml(u.expires_at || '—')}
+            </div>
+          </div>
+        `).join('');
+            } catch (e) {
+                document.getElementById('custList').innerHTML = '<div class="empty">⚠ Lỗi tải danh sách</div>';
+            }
+        }
+
+        // Init
+        loadList();
+    </script>
+</body>
+
+</html>

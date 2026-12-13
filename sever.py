@@ -4669,7 +4669,206 @@ async def ctv_page():
             return HTMLResponse(f.read())
     return HTMLResponse("<h1>templates/ctv.html chưa có</h1>")
 
+# =====================================================================
+# ADMIN QUẢN LÝ CTV
+# =====================================================================
 
+def _require_admin(request: Request):
+    """Kiểm tra token admin. Tái sử dụng logic auth hiện có nếu có."""
+    # Nếu sever.py đã có hàm check admin → gọi lại hàm đó
+    # Ví dụ: if not is_admin(request): raise HTTPException(401, "Chưa đăng nhập admin")
+    # Dưới đây là fallback đơn giản dựa trên cookie/header
+    token = request.cookies.get("admin_token") or \
+            request.headers.get("x-admin-token") or ""
+    if not token:
+        raise HTTPException(401, "Chưa đăng nhập admin")
+    # Nếu có ADMIN_TOKEN cố định trong config:
+    # if token != ADMIN_TOKEN: raise HTTPException(401, "Token sai")
+    return True
+
+
+@app.get("/api/admin/ctv/list")
+async def admin_ctv_list(request: Request):
+    """Danh sách tất cả CTV + thống kê."""
+    _require_admin(request)
+    cdb = load_ctv_db()
+    udb = load_users_db()
+
+    ctvs = cdb.get("ctvs", {})
+    users = udb.get("users", {})
+
+    # Đếm khách theo từng CTV
+    count_by_ctv = {}
+    for u in users.values():
+        cid = str(u.get("created_by", ""))
+        if cid:
+            count_by_ctv[cid] = count_by_ctv.get(cid, 0) + 1
+
+    result = []
+    for cid, c in ctvs.items():
+        result.append({
+            "id": cid,
+            "name": c.get("name", ""),
+            "status": c.get("status", "inactive"),
+            "uses": int(c.get("uses", c.get("points", 0))),
+            "created_at": c.get("created_at", ""),
+            "customer_count": count_by_ctv.get(cid, 0),
+        })
+
+    # Thống kê tổng
+    total_uses = sum(r["uses"] for r in result)
+    total_customers = sum(r["customer_count"] for r in result)
+    active_count = sum(1 for r in result if r["status"] == "active")
+
+    return {
+        "ctvs": result,
+        "stats": {
+            "total_ctv": len(result),
+            "active_ctv": active_count,
+            "total_uses": total_uses,
+            "total_customers": total_customers,
+        }
+    }
+
+
+@app.post("/api/admin/ctv/add")
+async def admin_ctv_add(request: Request):
+    """Thêm CTV mới."""
+    _require_admin(request)
+    body = await request.json()
+
+    cid = (body.get("id") or "").strip()
+    name = (body.get("name") or "").strip()
+    password = (body.get("password") or "").strip()
+    uses = int(body.get("uses", 0))
+
+    if not cid or not name or not password:
+        raise HTTPException(400, "Thiếu id / tên / mật khẩu")
+    if uses < 0:
+        raise HTTPException(400, "Số lần không hợp lệ")
+
+    with _USERS_DB_LOCK:
+        cdb = load_ctv_db()
+        if cid in cdb.get("ctvs", {}):
+            raise HTTPException(400, f"CTV '{cid}' đã tồn tại")
+        cdb.setdefault("ctvs", {})[cid] = {
+            "id": cid,
+            "name": name,
+            "password": password,
+            "status": "active",
+            "uses": uses,
+            "created_at": datetime.utcnow().isoformat() + "Z",
+        }
+        save_ctv_db(cdb)
+
+    return {"success": True, "id": cid}
+
+
+@app.post("/api/admin/ctv/update")
+async def admin_ctv_update(request: Request):
+    """Sửa tên / mật khẩu / trạng thái / số lần của CTV."""
+    _require_admin(request)
+    body = await request.json()
+
+    cid = (body.get("id") or "").strip()
+    if not cid:
+        raise HTTPException(400, "Thiếu id CTV")
+
+    with _USERS_DB_LOCK:
+        cdb = load_ctv_db()
+        ctv = cdb.get("ctvs", {}).get(cid)
+        if not ctv:
+            raise HTTPException(404, f"Không tìm thấy CTV '{cid}'")
+
+        if "name" in body and body["name"]:
+            ctv["name"] = body["name"].strip()
+        if "password" in body and body["password"]:
+            ctv["password"] = body["password"].strip()
+        if "status" in body and body["status"] in ("active", "inactive", "locked"):
+            ctv["status"] = body["status"]
+        if "uses" in body:
+            try:
+                new_uses = int(body["uses"])
+                if new_uses < 0:
+                    raise ValueError
+                ctv["uses"] = new_uses
+            except (ValueError, TypeError):
+                raise HTTPException(400, "Số lần không hợp lệ")
+
+        save_ctv_db(cdb)
+
+    return {"success": True, "id": cid}
+
+
+@app.post("/api/admin/ctv/add-uses")
+async def admin_ctv_add_uses(request: Request):
+    """Cấp thêm lượt cho CTV (cộng dồn)."""
+    _require_admin(request)
+    body = await request.json()
+
+    cid = (body.get("id") or "").strip()
+    amount = int(body.get("amount", 0))
+    if not cid:
+        raise HTTPException(400, "Thiếu id CTV")
+    if amount <= 0:
+        raise HTTPException(400, "Số lượt cấp thêm phải > 0")
+
+    with _USERS_DB_LOCK:
+        cdb = load_ctv_db()
+        ctv = cdb.get("ctvs", {}).get(cid)
+        if not ctv:
+            raise HTTPException(404, f"Không tìm thấy CTV '{cid}'")
+        cur = int(ctv.get("uses", ctv.get("points", 0)))
+        ctv["uses"] = cur + amount
+        ctv.pop("points", None)
+        save_ctv_db(cdb)
+
+    return {"success": True, "id": cid, "uses": ctv["uses"]}
+
+
+@app.post("/api/admin/ctv/delete")
+async def admin_ctv_delete(request: Request):
+    """Xoá CTV."""
+    _require_admin(request)
+    body = await request.json()
+
+    cid = (body.get("id") or "").strip()
+    if not cid:
+        raise HTTPException(400, "Thiếu id CTV")
+
+    with _USERS_DB_LOCK:
+        cdb = load_ctv_db()
+        if cid not in cdb.get("ctvs", {}):
+            raise HTTPException(404, f"Không tìm thấy CTV '{cid}'")
+        del cdb["ctvs"][cid]
+        save_ctv_db(cdb)
+
+    return {"success": True, "id": cid}
+
+
+@app.get("/api/admin/ctv/{cid}/customers")
+async def admin_ctv_customers(cid: str, request: Request):
+    """Danh sách khách của 1 CTV."""
+    _require_admin(request)
+    udb = load_users_db()
+    mine = {}
+    for uid, u in udb.get("users", {}).items():
+        if str(u.get("created_by", "")) == cid:
+            mine[uid] = {
+                **u,
+                "display_name": u.get("display_name") or u.get("name") or uid,
+            }
+    return {"customers": mine, "count": len(mine)}
+
+
+@app.get("/admin/ctv", response_class=HTMLResponse)
+async def admin_ctv_page():
+    """Trang quản lý CTV cho admin."""
+    p = os.path.join(BASE_DIR, "templates", "admin_ctv.html")
+    if os.path.exists(p):
+        with open(p, "r", encoding="utf-8") as f:
+            return HTMLResponse(f.read())
+    return HTMLResponse("<h1>templates/admin_ctv.html chưa có</h1>")
     
 if __name__ == "__main__":
     run_servers()

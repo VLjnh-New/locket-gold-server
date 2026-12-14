@@ -4467,6 +4467,54 @@ async def start_auto_expire_loop():
             await asyncio.sleep(60)
     asyncio.create_task(_loop())
 
+
+# =====================================================================
+# API KEY VERIFY — endpoint duy nhất thêm vào cho hệ thống bán key
+# =====================================================================
+WORKER_TOKEN = "locketgold_worker_secret_2026_abc123xyz"   # ⚠️ ĐỔI CHUỖI NÀY, phải khớp worker.js
+
+@app.post("/api/key/verify")
+async def api_key_verify(request: Request):
+    """
+    Worker gọi endpoint này để lấy mobileconfig cho khách.
+    Body: { "target": "link/username", "package": "free3d|1m|1y|lifetime" }
+    """
+    if request.headers.get("x-worker-token") != WORKER_TOKEN:
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    body = await request.json()
+    target = (body.get("target") or "").strip()
+    package = (body.get("package") or "1m").strip()
+
+    if not target:
+        raise HTTPException(status_code=400, detail="Thiếu target")
+
+    # 1. Resolve UID từ link/username Locket
+    resolved = resolve_locket_user(target)
+    if not resolved or not resolved.get("uid"):
+        raise HTTPException(status_code=400, detail=f"Không tìm thấy tài khoản Locket '{target}'")
+    uid = resolved["uid"]
+
+    # 2. Kích hoạt Gold nội bộ theo gói
+    ok, msg = alias_subscriber_revenuecat(
+        "internal_mock_source", uid,
+        package_code=package, note="Mua qua web API key"
+    )
+    if not ok:
+        raise HTTPException(status_code=400, detail=msg)
+
+    # 3. Lấy dns_token + trả URL tải mobileconfig
+    u = load_users_db()["users"][uid]
+    return {
+        "success": True,
+        "uid": uid,
+        "username": resolved.get("username") or uid,
+        "package": package,
+        "expires_at": u["expires_at"],
+        "download_url": f"/api/gold/download-dns?uid={uid}&token={u['dns_token']}"
+    }
+# =====================================================================
+
 def run_servers():
     import threading
     server_key = os.path.join(CERT_DIR, "server.key")

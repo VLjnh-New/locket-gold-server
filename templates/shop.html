@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Locket Gold — Mua gói</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+        :root {
+            --bg: #06070b;
+            --card: rgba(20, 23, 34, 0.55);
+            --stroke: rgba(255, 255, 255, 0.08);
+            --txt: #eef1f7;
+            --dim: #8a93ab;
+            --faint: #545c73;
+            --lime: #c6ff3d;
+            --lime-dim: #9fd11f;
+            --cyan: #38e8ff;
+            --green: #2ee6a8;
+            --red: #ff4d6d;
+            --orange: #ffa23d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Space Grotesk', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--txt);
+            padding: 24px 16px 60px;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 560px;
+            height: 560px;
+            border-radius: 50%;
+            filter: blur(120px);
+            background: radial-gradient(circle, rgba(198, 255, 61, 0.18), transparent 65%);
+            top: -200px;
+            left: -180px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .shell {
+            position: relative;
+            z-index: 1;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .glass {
+            background: var(--card);
+            backdrop-filter: blur(24px) saturate(140%);
+            border: 1px solid var(--stroke);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(198, 255, 61, 0.6), transparent);
+        }
+
+        .card {
+            padding: 24px;
+            margin-bottom: 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 24px;
+        }
+
+        .brand-mark {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            background: linear-gradient(140deg, var(--lime), var(--lime-dim));
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            color: #06070b;
+            box-shadow: 0 0 24px rgba(198, 255, 61, 0.4);
+        }
+
+        .brand-main {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--dim);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .steps {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            font-size: 11px;
+        }
+
+        .step {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--faint);
+            text-align: center;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .step.active {
+            background: rgba(198, 255, 61, 0.12);
+            color: var(--lime);
+            border: 1px solid rgba(198, 255, 61, 0.3);
+        }
+
+        .pkg-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .pkg {
+            padding: 16px;
+            border-radius: 14px;
+            background: rgba(8, 10, 16, 0.6);
+            border: 1.5px solid var(--stroke);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pkg:hover {
+            border-color: rgba(198, 255, 61, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .pkg.selected {
+            border-color: var(--lime);
+            background: rgba(198, 255, 61, 0.08);
+            box-shadow: 0 0 20px rgba(198, 255, 61, 0.2);
+        }
+
+        .pkg-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--txt);
+            margin-bottom: 6px;
+        }
+
+        .pkg-price {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--lime);
+        }
+
+        .pkg-price small {
+            font-size: 11px;
+            color: var(--faint);
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--dim);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 13px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--stroke);
+            background: rgba(8, 10, 16, 0.7);
+            color: var(--txt);
+            font-size: 14.5px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .field input:focus {
+            border-color: rgba(198, 255, 61, 0.55);
+            box-shadow: 0 0 0 4px rgba(198, 255, 61, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--lime), var(--lime-dim));
+            color: #05060a;
+            box-shadow: 0 6px 24px rgba(198, 255, 61, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 34px rgba(198, 255, 61, 0.45);
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .msg {
+            margin-top: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .msg:empty {
+            display: none;
+        }
+
+        .msg.ok {
+            color: var(--green);
+        }
+
+        .msg.err {
+            color: var(--red);
+        }
+
+        .msg.info {
+            color: var(--cyan);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* QR block */
+        .qr-block {
+            text-align: center;
+            padding: 22px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--stroke);
+            border-radius: 14px;
+            margin: 16px 0;
+        }
+
+        .qr-block img {
+            width: 240px;
+            max-width: 100%;
+            border-radius: 12px;
+            background: white;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .bank-info {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 8px 14px;
+            text-align: left;
+            margin-top: 14px;
+            font-size: 13.5px;
+        }
+
+        .bank-info .k {
+            color: var(--faint);
+            font-weight: 500;
+        }
+
+        .bank-info .v {
+            color: var(--txt);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            word-break: break-all;
+        }
+
+        .bank-info .v.lime {
+            color: var(--lime);
+            font-size: 16px;
+        }
+
+        .poll-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px;
+            background: rgba(56, 232, 255, 0.06);
+            border: 1px solid rgba(56, 232, 255, 0.25);
+            border-radius: 12px;
+            margin-top: 16px;
+            font-size: 13.5px;
+            color: var(--cyan);
+        }
+
+        .dot-spin {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--cyan);
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        .success-box {
+            text-align: center;
+            padding: 28px 20px;
+        }
+
+        .success-box .big {
+            font-size: 56px;
+            margin-bottom: 14px;
+        }
+
+        .success-box h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .success-box p {
+            color: var(--dim);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+
+        .dl {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 18px;
+            padding: 13px 26px;
+            border-radius: 12px;
+            background: rgba(56, 232, 255, 0.1);
+            border: 1.5px solid rgba(56, 232, 255, 0.35);
+            color: var(--cyan);
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .dl:hover {
+            background: rgba(56, 232, 255, 0.2);
+            box-shadow: 0 8px 26px rgba(56, 232, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .footer-note {
+            text-align: center;
+            color: var(--faint);
+            font-size: 12px;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shell">
+
+        <!-- HEADER -->
+        <div class="glass card">
+            <div class="brand">
+                <div class="brand-mark">⚡</div>
+                <div>
+                    <div class="brand-main">Locket Gold</div>
+                    <div class="brand-sub">// MUA GÓI CHÍNH HÃNG</div>
+                </div>
+            </div>
+
+            <div class="steps">
+                <div class="step active" id="s1">1. Chọn gói</div>
+                <div class="step" id="s2">2. Nhập UID</div>
+                <div class="step" id="s3">3. Thanh toán</div>
+                <div class="step" id="s4">4. Nhận DNS</div>
+            </div>
+        </div>
+
+        <!-- STEP 1: SELECT PACKAGE -->
+        <div class="glass card" id="step1">
+            <h3 style="font-size:16px;margin-bottom:14px">Chọn gói phù hợp</h3>
+            <div class="pkg-grid" id="pkgGrid"></div>
+            <div class="field">
+                <label>Link Locket / Username / UID</label>
+                <input id="target" placeholder="https://locket.cam/... hoặc @username">
+            </div>
+            <div class="field">
+                <label>Email (tùy chọn — nhận thông báo)</label>
+                <input id="email" type="email" placeholder="email@example.com">
+            </div>
+            <button class="btn btn-primary" id="btnBuy" onclick="doBuy()">
+                Tiếp tục mua
+            </button>
+            <div class="msg" id="msg1"></div>
+        </div>
+
+        <!-- STEP 2: QR PAYMENT -->
+        <div class="glass card hidden" id="step2">
+            <h3 style="font-size:16px;margin-bottom:14px">Quét QR để thanh toán</h3>
+
+            <div class="qr-block">
+                <div
+                    style="font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:0.1em;font-weight:600">
+                    Mã đơn hàng
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--lime);margin:4px 0 10px"
+                    id="orderCode">
+                    —
+                </div>
+                <img id="qrImg" src="" alt="QR chuyển khoản">
+                <div class="bank-info" id="bankInfo"></div>
+            </div>
+
+            <div class="poll-status">
+                <div class="dot-spin"></div>
+                Đang chờ xác nhận thanh toán...
+            </div>
+
+            <div class="msg" id="msg2" style="margin-top:14px"></div>
+            <div class="footer-note">
+                Sau khi chuyển khoản, hệ thống sẽ tự xác nhận trong 1–2 phút.
+                Đừng đóng trang này.
+            </div>
+        </div>
+
+        <!-- STEP 3: SUCCESS -->
+        <div class="glass card hidden" id="step3">
+            <div class="success-box">
+                <div class="big">🎉</div>
+                <h2>Thanh toán thành công!</h2>
+                <p>Gói <b id="okPkg">—</b> đã được kích hoạt</p>
+                <p>Hạn dùng: <b id="okExpires">—</b></p>
+                <a class="dl" id="okDownload" href="#" target="_blank" rel="noopener">
+                    📥 Tải DNS cho Locket
+                </a>
+                <p style="margin-top:20px;font-size:12px;color:var(--faint)">
+                    Cài file DNS → mở Locket → tận hưởng Gold!
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let packages = [];
+        let selectedKey = null;
+        let currentOrder = null;
+        let pollTimer = null;
+
+        async function loadPackages() {
+            const r = await fetch('/api/shop/packages');
+            const j = await r.json();
+            packages = j.packages || [];
+            renderPackages();
+        }
+
+        function renderPackages() {
+            const grid = document.getElementById('pkgGrid');
+            grid.innerHTML = packages.map(p => `
+        <div class="pkg ${p.key === selectedKey ? 'selected' : ''}" onclick="selectPkg('${p.key}')">
+          <div class="pkg-name">${p.name}</div>
+          <div class="pkg-price">
+            ${p.price === 0 ? 'Miễn phí' : fmtPrice(p.price)}
+          </div>
+        </div>
+      `).join('');
+        }
+
+        function fmtPrice(n) {
+            return n.toLocaleString('vi-VN') + '<small>đ</small>';
+        }
+
+        function selectPkg(key) {
+            selectedKey = key;
+            renderPackages();
+        }
+
+        async function doBuy() {
+            const target = document.getElementById('target').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const msg = document.getElementById('msg1');
+            const btn = document.getElementById('btnBuy');
+
+            if (!selectedKey) {
+                msg.textContent = '⚠ Vui lòng chọn gói';
+                msg.className = 'msg err';
+                return;
+            }
+            if (!target) {
+                msg.textContent = '⚠ Nhập link Locket';
+                msg.className = 'msg err';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Đang xử lý...';
+            msg.textContent = '';
+            msg.className = 'msg';
+
+            try {
+                const r = await fetch('/api/shop/create-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target, package: selectedKey, email })
+                });
+                const j = await r.json();
+
+                if (!r.ok) {
+                    msg.textContent = '✕ ' + (j.detail || j.error || 'Lỗi');
+                    msg.className = 'msg err';
+                    btn.disabled = false;
+                    btn.textContent = 'Tiếp tục mua';
+                    return;
+                }
+
+                if (j.type === 'free') {
+                    showSuccess(j);
+                    return;
+                }
+
+                showQR(j);
+            } catch (e) {
+                msg.textContent = '✕ Lỗi kết nối máy chủ';
+                msg.className = 'msg err';
+                btn.disabled = false;
+                btn.textContent = 'Tiếp tục mua';
+            }
+        }
+
+        function showQR(order) {
+            currentOrder = order;
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            document.getElementById('s2').classList.add('active');
+            document.getElementById('s3').classList.add('active');
+
+            document.getElementById('orderCode').textContent = order.order_code;
+            document.getElementById('qrImg').src = order.qr_url;
+            document.getElementById('bankInfo').innerHTML = `
+        <div class="k">Ngân hàng</div>
+        <div class="v">${order.bank.bank_id}</div>
+        <div class="k">Số TK</div>
+        <div class="v">${order.bank.account_no}</div>
+        <div class="k">Chủ TK</div>
+        <div class="v">${order.bank.account_name}</div>
+        <div class="k">Số tiền</div>
+        <div class="v lime">${order.price.toLocaleString('vi-VN')}đ</div>
+        <div class="k">Nội dung CK</div>
+        <div class="v lime">${order.transfer_content}</div>
+      `;
+
+            startPolling(order.order_code);
+        }
+
+        function startPolling(code) {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(async () => {
+                try {
+                    const r = await fetch(`/api/shop/check-order?code=${code}`);
+                    const j = await r.json();
+                    if (j.status === 'delivered') {
+                        clearInterval(pollTimer);
+                        showSuccess({
+                            username: currentOrder.username,
+                            package_name: j.package_name,
+                            expires_at: j.expires_at,
+                            download_url: j.download_url
+                        });
+                    }
+                } catch (e) { }
+            }, 5000);
+        }
+
+        function showSuccess(data) {
+            if (pollTimer) clearInterval(pollTimer);
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.remove('hidden');
+            document.getElementById('s2').classList.add('active');
+            document.getElementById('s3').classList.add('active');
+            document.getElementById('s4').classList.add('active');
+
+            document.getElementById('okPkg').textContent = data.package_name || '—';
+            document.getElementById('okExpires').textContent = data.expires_at || '—';
+            document.getElementById('okDownload').href = data.download_url || '#';
+        }
+
+        loadPackages();
+    </script>
+</body>
+
+</html>

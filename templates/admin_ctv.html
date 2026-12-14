@@ -572,21 +572,44 @@
             return { 'Content-Type': 'application/json', 'x-admin-token': TOKEN };
         }
 
+        // Đọc response an toàn: trả về { ok, status, data, rawText }
+        async function readResponse(r) {
+            const text = await r.text();
+            let data = {};
+            try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
+            return { ok: r.ok, status: r.status, data, rawText: text };
+        }
+
+        // Lấy thông báo lỗi từ response
+        function errMsg(res) {
+            const d = res.data || {};
+            return d.detail || d.error || d.raw || ('HTTP ' + res.status);
+        }
+
         async function loadList() {
+            const listMsg = document.getElementById('listMsg');
+            listMsg.textContent = '';
             try {
                 const r = await fetch('/api/admin/ctv/list', { headers: headers() });
                 if (r.status === 401) {
-                    document.getElementById('listMsg').textContent = '⚠ Chưa đăng nhập admin. Hãy đăng nhập ở trang /admin trước.';
-                    document.getElementById('listMsg').className = 'msg err';
+                    listMsg.textContent = '⚠ Chưa đăng nhập admin. Hãy đăng nhập ở trang /admin trước.';
+                    listMsg.className = 'msg err';
                     return;
                 }
-                const j = await r.json();
+                const res = await readResponse(r);
+                if (!res.ok) {
+                    listMsg.textContent = '✕ ' + errMsg(res);
+                    listMsg.className = 'msg err';
+                    return;
+                }
+                const j = res.data;
                 ctvs = j.ctvs || [];
                 renderStats(j.stats);
                 renderList();
             } catch (e) {
-                document.getElementById('listMsg').textContent = '✕ Lỗi kết nối máy chủ';
-                document.getElementById('listMsg').className = 'msg err';
+                listMsg.textContent = '✕ Lỗi kết nối: ' + e.message;
+                listMsg.className = 'msg err';
+                console.error('loadList failed:', e);
             }
         }
 
@@ -663,6 +686,7 @@
             document.getElementById('f-id').disabled = false;
             document.getElementById('statusField').style.display = 'none';
             document.getElementById('modalMsg').textContent = '';
+            document.getElementById('modalMsg').className = 'msg';
             document.getElementById('modalBg').classList.add('show');
         }
 
@@ -713,6 +737,8 @@
             const btn = document.getElementById('modalSaveBtn');
             btn.disabled = true;
             btn.textContent = 'Đang lưu...';
+            msg.textContent = '';
+            msg.className = 'msg';
 
             try {
                 let url, body;
@@ -730,18 +756,20 @@
                     headers: headers(),
                     body: JSON.stringify(body)
                 });
-                const j = await r.json();
+                const res = await readResponse(r);
 
-                if (r.ok) {
+                if (res.ok) {
                     closeModal();
                     loadList();
                 } else {
-                    msg.textContent = '✕ ' + (j.detail || j.error || 'Lỗi');
+                    msg.textContent = '✕ ' + errMsg(res);
                     msg.className = 'msg err';
+                    console.error('saveForm failed:', res.status, res.rawText);
                 }
             } catch (e) {
-                msg.textContent = '✕ Lỗi kết nối';
+                msg.textContent = '✕ Lỗi kết nối: ' + e.message;
                 msg.className = 'msg err';
+                console.error('saveForm fetch error:', e);
             }
 
             btn.disabled = false;
@@ -754,6 +782,7 @@
             document.getElementById('u-id').value = cid;
             document.getElementById('u-amount').value = '10';
             document.getElementById('usesModalMsg').textContent = '';
+            document.getElementById('usesModalMsg').className = 'msg';
             document.getElementById('usesModalBg').classList.add('show');
         }
 
@@ -772,23 +801,28 @@
                 return;
             }
 
+            msg.textContent = '';
+            msg.className = 'msg';
+
             try {
                 const r = await fetch('/api/admin/ctv/add-uses', {
                     method: 'POST',
                     headers: headers(),
                     body: JSON.stringify({ id: cid, amount })
                 });
-                const j = await r.json();
-                if (r.ok) {
+                const res = await readResponse(r);
+                if (res.ok) {
                     closeUsesModal();
                     loadList();
                 } else {
-                    msg.textContent = '✕ ' + (j.detail || j.error || 'Lỗi');
+                    msg.textContent = '✕ ' + errMsg(res);
                     msg.className = 'msg err';
+                    console.error('saveUses failed:', res.status, res.rawText);
                 }
             } catch (e) {
-                msg.textContent = '✕ Lỗi kết nối';
+                msg.textContent = '✕ Lỗi kết nối: ' + e.message;
                 msg.className = 'msg err';
+                console.error('saveUses fetch error:', e);
             }
         }
 
@@ -801,13 +835,16 @@
                     headers: headers(),
                     body: JSON.stringify({ id: cid })
                 });
-                if (r.ok) loadList();
-                else {
-                    const j = await r.json();
-                    alert('Lỗi: ' + (j.detail || j.error));
+                const res = await readResponse(r);
+                if (res.ok) {
+                    loadList();
+                } else {
+                    alert('Lỗi: ' + errMsg(res));
+                    console.error('deleteCtv failed:', res.status, res.rawText);
                 }
             } catch (e) {
-                alert('Lỗi kết nối');
+                alert('Lỗi kết nối: ' + e.message);
+                console.error('deleteCtv fetch error:', e);
             }
         }
 
@@ -823,8 +860,13 @@
 
             try {
                 const r = await fetch(`/api/admin/ctv/${encodeURIComponent(cid)}/customers`, { headers: headers() });
-                const j = await r.json();
-                const entries = Object.entries(j.customers || {});
+                const res = await readResponse(r);
+                if (!res.ok) {
+                    document.getElementById('custList').innerHTML =
+                        `<div class="empty">⚠ ${escapeHtml(errMsg(res))}</div>`;
+                    return;
+                }
+                const entries = Object.entries(res.data.customers || {});
                 if (!entries.length) {
                     document.getElementById('custList').innerHTML = '<div class="empty"><div class="big">📭</div>Chưa có khách</div>';
                     return;
@@ -840,7 +882,9 @@
           </div>
         `).join('');
             } catch (e) {
-                document.getElementById('custList').innerHTML = '<div class="empty">⚠ Lỗi tải danh sách</div>';
+                document.getElementById('custList').innerHTML =
+                    '<div class="empty">⚠ Lỗi kết nối: ' + escapeHtml(e.message) + '</div>';
+                console.error('showCustomers failed:', e);
             }
         }
 

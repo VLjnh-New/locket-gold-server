@@ -4543,7 +4543,11 @@ def _shop_calc_expiry(package: str) -> str:
 # ----- Trang HTML shop -----
 @app.get("/shop", response_class=HTMLResponse)
 async def shop_page():
-    return HTMLResponse(SHOP_HTML)
+    html_path = os.path.join(BASE_DIR, "templates", "shop.html")
+    if os.path.exists(html_path):
+        with open(html_path, "r", encoding="utf-8") as f:
+            return HTMLResponse(f.read())
+    return HTMLResponse("<h1>templates/shop.html not found</h1>")
 
 
 # ----- Tạo đơn hàng (gói trả phí) -----
@@ -4802,161 +4806,6 @@ async def admin_shop_revoke(request: Request):
     db["keys"][api_key]["status"] = "revoked"
     _shop_save(db)
     return {"success": True}
-
-
-SHOP_HTML = """<!DOCTYPE html>
-<html lang="vi"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Locket Gold — Mua API Key</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:20px;background:#0f172a;color:#fff;min-height:100vh}
-h1{text-align:center;font-size:24px;margin-bottom:20px}
-h3{font-size:17px;margin-bottom:14px}
-.card{background:#1e293b;border-radius:16px;padding:20px;margin-bottom:16px;border:1px solid #334155}
-.pkg{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border:2px solid #334155;border-radius:12px;margin-bottom:10px;cursor:pointer;transition:.15s}
-.pkg:hover{border-color:#64748b}
-.pkg.active{border-color:#fbbf24;background:#292524}
-.pkg b{font-size:16px;display:block}
-.pkg small{font-size:12px;color:#94a3b8;display:block;margin-top:2px}
-.pkg .price{color:#fbbf24;font-weight:700;font-size:17px;white-space:nowrap}
-input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:15px;margin-bottom:12px;font-family:inherit}
-input:focus{outline:none;border-color:#fbbf24}
-button{width:100%;padding:14px;border:none;border-radius:10px;background:#fbbf24;color:#000;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit;transition:.15s}
-button:hover:not(:disabled){background:#fcd34d}
-button:disabled{opacity:.5;cursor:not-allowed}
-.qr{text-align:center;margin:16px 0}
-.qr img{width:240px;max-width:100%;border-radius:12px;background:#fff;padding:10px}
-.key{background:#000;color:#fbbf24;padding:16px;border-radius:10px;font-family:'Courier New',monospace;font-size:19px;text-align:center;letter-spacing:2px;margin:12px 0;word-break:break-all;font-weight:700}
-.order-code{background:#334155;color:#fbbf24;padding:12px;border-radius:10px;font-family:monospace;font-size:16px;text-align:center;letter-spacing:1px;margin:10px 0}
-.msg{padding:12px;border-radius:10px;margin-top:12px;font-size:14px;line-height:1.5}
-.msg.err{background:#7f1d1d;color:#fecaca}
-.msg.ok{background:#14532d;color:#bbf7d0}
-.hidden{display:none!important}
-.muted{color:#94a3b8;font-size:13px;line-height:1.6}
-.divider{height:1px;background:#334155;margin:20px 0}
-.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fbbf24;margin-right:6px;animation:pulse 1.5s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-</style></head><body>
-<h1>💛 Locket Gold</h1>
-
-<div id="step1" class="card">
-<h3>1. Chọn gói</h3>
-<div class="pkg" data-pkg="free3d"><div><b>Free 3 ngày</b><small>Dùng thử miễn phí</small></div><span class="price">0đ</span></div>
-<div class="pkg" data-pkg="1m"><div><b>Gói 1 tháng</b><small>30 ngày</small></div><span class="price">20.000đ</span></div>
-<div class="pkg" data-pkg="1y"><div><b>Gói 1 năm</b><small>365 ngày</small></div><span class="price">49.000đ</span></div>
-<div class="pkg" data-pkg="lifetime"><div><b>Gói Vĩnh Viễn</b><small>Mãi mãi</small></div><span class="price">69.000đ</span></div>
-<div class="divider"></div>
-<h3>2. Nhập link Locket</h3>
-<input id="target" placeholder="https://locket.cam/... hoặc @username">
-<button id="btnOrder" onclick="createOrder()">Tạo đơn hàng</button>
-<div id="msg1" class="msg hidden"></div>
-</div>
-
-<div id="step2" class="card hidden">
-<h3>Quét QR để thanh toán</h3>
-<p class="muted" id="payFor"></p>
-<div class="qr"><img id="qrImg" alt="QR"></div>
-<p class="muted" style="text-align:center;margin-bottom:6px">Nội dung chuyển khoản:</p>
-<div class="order-code" id="orderCode">—</div>
-<p class="muted" style="margin-top:12px">Đơn tự hủy sau 15 phút. Hệ thống tự kiểm tra mỗi 5 giây.</p>
-<p id="status" style="text-align:center;color:#fbbf24;margin-top:12px;font-weight:600">
-<span class="status-dot"></span>Đang chờ thanh toán...
-</p>
-</div>
-
-<div id="step3" class="card hidden">
-<h3>✅ Thanh toán thành công!</h3>
-<p class="muted">API Key của bạn (lưu lại ngay):</p>
-<div id="apiKey" class="key">—</div>
-<button onclick="copyKey()">📋 Sao chép key</button>
-<div class="divider"></div>
-<h3>3. Tải file cấu hình DNS</h3>
-<input id="claimKey" placeholder="Dán API key">
-<button onclick="claim()">📥 Tải file cấu hình</button>
-<div id="msg3" class="msg hidden"></div>
-<div class="divider"></div>
-<h3>📌 Hướng dẫn iPhone</h3>
-<ol class="muted" style="padding-left:20px;line-height:1.9">
-<li>Tải file .mobileconfig (bấm Cho phép)</li>
-<li>Cài đặt iPhone → Đã tải về hồ sơ → Cài đặt</li>
-<li>Cài đặt chung → Giới thiệu → Cài đặt tin cậy chứng nhận → BẬT Locket Gold CA</li>
-<li>Mở lại Locket → tận hưởng Gold!</li>
-</ol>
-</div>
-
-<script>
-let selectedPkg=null,currentOrder=null,pollTimer=null;
-document.querySelectorAll('.pkg').forEach(el=>{
-  el.onclick=()=>{
-    document.querySelectorAll('.pkg').forEach(x=>x.classList.remove('active'));
-    el.classList.add('active');selectedPkg=el.dataset.pkg;
-  };
-});
-async function createOrder(){
-  const msg=document.getElementById('msg1');msg.classList.add('hidden');
-  const target=document.getElementById('target').value.trim();
-  if(!selectedPkg)return showMsg(msg,'⚠ Chọn gói','err');
-  if(!target)return showMsg(msg,'⚠ Nhập link Locket','err');
-  if(selectedPkg==='free3d'){
-    const btn=document.getElementById('btnOrder');btn.disabled=true;btn.textContent='Đang tạo...';
-    try{
-      const r=await fetch('/api/shop/claim-free',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target})});
-      const d=await r.json();
-      if(!r.ok)throw new Error(d.detail||'Lỗi');
-      showStep3(d.api_key);
-    }catch(e){showMsg(msg,'❌ '+e.message,'err');}
-    finally{btn.disabled=false;btn.textContent='Tạo đơn hàng';}
-    return;
-  }
-  const btn=document.getElementById('btnOrder');btn.disabled=true;btn.textContent='Đang tạo...';
-  try{
-    const r=await fetch('/api/shop/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target,package:selectedPkg})});
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.detail||'Lỗi');
-    currentOrder={code:d.code,amount:d.amount,package:d.package};
-    document.getElementById('step1').classList.add('hidden');
-    document.getElementById('step2').classList.remove('hidden');
-    document.getElementById('payFor').textContent=d.package_name+' — '+d.amount.toLocaleString('vi-VN')+'đ';
-    document.getElementById('orderCode').textContent=d.code;
-    document.getElementById('qrImg').src='https://img.vietqr.io/image/MBBANK-0888385536-compact.png?amount='+d.amount+'&addInfo='+encodeURIComponent(d.code)+'&accountName='+encodeURIComponent('TỪ QUANG NAM');
-    poll();
-  }catch(e){showMsg(msg,'❌ '+e.message,'err');}
-  finally{btn.disabled=false;btn.textContent='Tạo đơn hàng';}
-}
-function poll(){
-  if(!currentOrder)return;
-  fetch('/api/shop/check-payment?code='+encodeURIComponent(currentOrder.code))
-    .then(r=>r.json()).then(d=>{
-      if(d.paid&&d.api_key){clearTimeout(pollTimer);currentOrder=null;
-        document.getElementById('step2').classList.add('hidden');showStep3(d.api_key);
-      }else{pollTimer=setTimeout(poll,5000);}
-    }).catch(()=>{pollTimer=setTimeout(poll,5000);});
-}
-function showStep3(k){
-  document.getElementById('step3').classList.remove('hidden');
-  document.getElementById('apiKey').textContent=k;
-  document.getElementById('claimKey').value=k;
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-function copyKey(){
-  const k=document.getElementById('apiKey').textContent;
-  navigator.clipboard.writeText(k).then(()=>alert('Đã sao chép!')).catch(()=>alert('Chép thủ công: '+k));
-}
-async function claim(){
-  const msg=document.getElementById('msg3');msg.className='msg';msg.classList.remove('hidden');msg.textContent='⏳ Đang xử lý...';
-  const api_key=document.getElementById('claimKey').value.trim();
-  if(!api_key){msg.className='msg err';msg.textContent='⚠ Nhập key';return;}
-  try{
-    const r=await fetch('/api/shop/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key})});
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.detail||'Lỗi');
-    msg.className='msg ok';msg.textContent='✅ Đang tải file...';
-    window.location.href=d.download_url;
-  }catch(e){msg.className='msg err';msg.textContent='❌ '+e.message;}
-}
-function showMsg(el,t,c){el.textContent=t;el.className='msg '+c;el.classList.remove('hidden');}
-</script></body></html>"""
 # =====================================================================
 # END SHOP
 # =====================================================================

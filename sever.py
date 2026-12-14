@@ -5073,7 +5073,7 @@ async def admin_ctv_list(request: Request):
     }
 
 
-@app.post("/api/admin/ctv/add")
+@app.post("/api/admin/ctv/create")
 async def admin_ctv_add(request: Request):
     """Thêm CTV mới."""
     _require_admin(request)

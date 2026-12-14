@@ -4467,15 +4467,16 @@ async def start_auto_expire_loop():
             await asyncio.sleep(60)
     asyncio.create_task(_loop())
 # =====================================================================
-# SHOP BÁN API KEY — TÍCH HỢP TRỰC TIẾP VÀO SERVER
+# SHOP BÁN API KEY MOBILECONFIG — GỘP HOÀN CHỈNH VÀO SERVER
+# Xác thực SePay bằng HMAC-SHA256 (Webhook Secret)
 # =====================================================================
 import secrets as _secrets
+import hmac as _hmac
 
-SHOP_API_KEYS_FILE = os.path.join(BASE_DIR, "api_keys.json")
-SHOP_ORDERS_FILE = os.path.join(BASE_DIR, "shop_orders.json")
+SHOP_KEYS_FILE = os.path.join(BASE_DIR, "shop_api_keys.json")
 
 # ⚠️ CẤU HÌNH — ĐỔI THEO Ý BẠN
-SHOP_SEPAY_API_KEY = "sepay_abc123_your_real_key_here"   # API key SePay của bạn
+SHOP_SEPAY_WEBHOOK_SECRET = "whsec_LKGrV2QdodwNM8hN1dy4RuKlbERV6GrW"
 SHOP_BANK_ID = "MBBANK"
 SHOP_ACC_NO = "0888385536"
 SHOP_ACC_NAME = "TỪ QUANG NAM"
@@ -4496,28 +4497,34 @@ SHOP_PACK_NAMES = {
 _SHOP_LOCK = threading.RLock()
 
 
-def _shop_load_keys() -> dict:
-    if os.path.exists(SHOP_API_KEYS_FILE):
-        try:
-            with open(SHOP_API_KEYS_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return {"keys": {}, "orders": {}, "free_used": {}}
+def _shop_load() -> dict:
+    with _SHOP_LOCK:
+        if os.path.exists(SHOP_KEYS_FILE):
+            try:
+                with open(SHOP_KEYS_FILE, "r", encoding="utf-8") as f:
+                    db = json.load(f)
+                for k in ("keys", "orders", "free_used"):
+                    db.setdefault(k, {})
+                return db
+            except Exception:
+                pass
+        return {"keys": {}, "orders": {}, "free_used": {}}
 
 
-def _shop_save_keys(db: dict):
+def _shop_save(db: dict):
     with _SHOP_LOCK:
         try:
-            with open(SHOP_API_KEYS_FILE, "w", encoding="utf-8") as f:
+            tmp = SHOP_KEYS_FILE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(db, f, ensure_ascii=False, indent=2)
+            os.replace(tmp, SHOP_KEYS_FILE)
         except Exception as e:
-            print(f"[SHOP] Lỗi lưu api_keys.json: {e}")
+            print(f"[SHOP] Lỗi lưu shop_api_keys.json: {e}")
 
 
 def _shop_gen_key() -> str:
-    hexs = _secrets.token_hex(6).upper()
-    return f"LK-{hexs[0:4]}-{hexs[4:8]}-{hexs[8:12]}"
+    h = _secrets.token_hex(6).upper()
+    return f"LK-{h[0:4]}-{h[4:8]}-{h[8:12]}"
 
 
 def _shop_gen_order_code() -> str:
@@ -4533,7 +4540,7 @@ def _shop_calc_expiry(package: str) -> str:
     return (now + datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-# ----- Trang HTML -----
+# ----- Trang HTML shop -----
 @app.get("/shop", response_class=HTMLResponse)
 async def shop_page():
     return HTMLResponse(SHOP_HTML)
@@ -4557,10 +4564,12 @@ async def shop_create_order(request: Request):
     if package == "free3d":
         raise HTTPException(status_code=400, detail="Gói free dùng /api/shop/claim-free")
 
-    db = _shop_load_keys()
+    db = _shop_load()
     code = _shop_gen_order_code()
-    now = datetime.datetime.now(datetime.timezone.utc)
+    while code in db["orders"]:
+        code = _shop_gen_order_code()
 
+    now = datetime.datetime.now(datetime.timezone.utc)
     db["orders"][code] = {
         "target": target,
         "package": package,
@@ -4569,7 +4578,7 @@ async def shop_create_order(request: Request):
         "created_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "expires_at": (now + datetime.timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
-    _shop_save_keys(db)
+    _shop_save(db)
 
     return {
         "success": True,
@@ -4592,17 +4601,18 @@ async def shop_claim_free(request: Request):
     if not target:
         raise HTTPException(status_code=400, detail="Thiếu link/username Locket")
 
-    # Resolve để chuẩn hóa target (tránh spam bằng nhiều biến thể link)
     resolved = resolve_locket_user(target)
-    norm_target = (resolved.get("uid") if resolved else target).strip()
+    norm = ((resolved.get("uid") if resolved else None) or target).strip()
 
-    db = _shop_load_keys()
-    if norm_target in db["free_used"]:
-        raise HTTPException(status_code=429, detail="Tài khoản này đã dùng free 3 ngày rồi")
+    db = _shop_load()
+    if norm in db["free_used"]:
+        raise HTTPException(status_code=429, detail="Tài khoản này đã dùng gói free 3 ngày rồi. Vui lòng mua gói khác.")
 
     api_key = _shop_gen_key()
-    now_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    while api_key in db["keys"]:
+        api_key = _shop_gen_key()
 
+    now_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     db["keys"][api_key] = {
         "target": target,
         "package": "free3d",
@@ -4610,8 +4620,8 @@ async def shop_claim_free(request: Request):
         "created_at": now_str,
         "expires_at": _shop_calc_expiry("free3d"),
     }
-    db["free_used"][norm_target] = now_str
-    _shop_save_keys(db)
+    db["free_used"][norm] = now_str
+    _shop_save(db)
 
     return {"success": True, "api_key": api_key, "package": "free3d"}
 
@@ -4621,11 +4631,9 @@ async def shop_claim_free(request: Request):
 async def shop_check_payment(code: str = ""):
     if not code:
         raise HTTPException(status_code=400, detail="Thiếu code")
-    db = _shop_load_keys()
+    db = _shop_load()
     order = db["orders"].get(code)
-    if not order:
-        return {"paid": False}
-    if order.get("status") != "paid":
+    if not order or order.get("status") != "paid":
         return {"paid": False}
     return {
         "paid": True,
@@ -4635,15 +4643,35 @@ async def shop_check_payment(code: str = ""):
     }
 
 
-# ----- Webhook SePay -----
+# ----- Webhook SePay (xác thực HMAC-SHA256) -----
 @app.post("/api/shop/webhook-sepay")
 async def shop_webhook_sepay(request: Request):
-    auth = request.headers.get("authorization", "")
-    if auth != f"Apikey {SHOP_SEPAY_API_KEY}":
-        raise HTTPException(status_code=401, detail="Invalid SePay API key")
+    raw_body = await request.body()
+    timestamp = request.headers.get("x-sepay-timestamp", "")
+    signature = request.headers.get("x-sepay-signature", "")
+
+    if not timestamp or not signature:
+        raise HTTPException(status_code=401, detail="Thiếu signature headers")
 
     try:
-        payload = await request.json()
+        ts_int = int(timestamp)
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Timestamp không hợp lệ")
+
+    if abs(int(time.time()) - ts_int) > 300:
+        raise HTTPException(status_code=401, detail="Request đã hết hạn")
+
+    msg = f"{timestamp}.".encode() + raw_body
+    expected = "sha256=" + _hmac.new(
+        SHOP_SEPAY_WEBHOOK_SECRET.encode(), msg, hashlib.sha256
+    ).hexdigest()
+
+    if not _hmac.compare_digest(expected, signature):
+        print(f"[SHOP WEBHOOK] ❌ Signature sai. Nhận: {signature[:20]}... Mong đợi: {expected[:20]}...")
+        raise HTTPException(status_code=401, detail="Signature không hợp lệ")
+
+    try:
+        payload = json.loads(raw_body)
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid JSON")
 
@@ -4655,23 +4683,25 @@ async def shop_webhook_sepay(request: Request):
     if not code:
         return {"success": True, "ignored": "no_code"}
 
-    db = _shop_load_keys()
+    db = _shop_load()
     order = db["orders"].get(code)
     if not order:
-        print(f"[SHOP WEBHOOK] Không tìm thấy order {code}")
+        print(f"[SHOP WEBHOOK] ⚠️ Không tìm thấy order {code}")
         return {"success": True, "ignored": "unknown_order"}
 
     if amount < order["amount"]:
-        print(f"[SHOP WEBHOOK] Sai số tiền: {amount} < {order['amount']}")
+        print(f"[SHOP WEBHOOK] ⚠️ Sai số tiền: {amount} < {order['amount']}")
         return {"success": True, "ignored": "wrong_amount"}
 
     if order.get("status") == "paid":
         return {"success": True, "ignored": "already_paid"}
 
-    # Tạo key
+    # ✅ Tự động tạo key
     api_key = _shop_gen_key()
-    now_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    while api_key in db["keys"]:
+        api_key = _shop_gen_key()
 
+    now_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     db["keys"][api_key] = {
         "target": order["target"],
         "package": order["package"],
@@ -4683,13 +4713,13 @@ async def shop_webhook_sepay(request: Request):
     order["paid_at"] = now_str
     order["api_key"] = api_key
     order["sepay_amount"] = amount
-    _shop_save_keys(db)
+    _shop_save(db)
 
-    print(f"[SHOP WEBHOOK] ✅ Order {code} -> key {api_key} ({order['package']})")
+    print(f"[SHOP WEBHOOK] ✅ TỰ ĐỘNG DUYỆT: {code} -> key {api_key} ({order['package']})")
     return {"success": True}
 
 
-# ----- Đổi key -> link tải mobileconfig -----
+# ----- Đổi key -> tải mobileconfig -----
 @app.post("/api/shop/claim")
 async def shop_claim(request: Request):
     try:
@@ -4701,7 +4731,7 @@ async def shop_claim(request: Request):
     if not api_key:
         raise HTTPException(status_code=400, detail="Thiếu api_key")
 
-    db = _shop_load_keys()
+    db = _shop_load()
     k = db["keys"].get(api_key)
     if not k:
         raise HTTPException(status_code=404, detail="API key không tồn tại")
@@ -4710,13 +4740,12 @@ async def shop_claim(request: Request):
         raise HTTPException(status_code=403, detail="API key đã bị khóa")
 
     exp_dt = parse_datetime_safe(k.get("expires_at", ""))
-    now = datetime.datetime.now(datetime.timezone.utc)
-    if exp_dt and now > exp_dt:
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    if exp_dt and now_utc > exp_dt:
         k["status"] = "expired"
-        _shop_save_keys(db)
+        _shop_save(db)
         raise HTTPException(status_code=403, detail="API key đã hết hạn")
 
-    # Resolve + kích hoạt Gold nội bộ
     resolved = resolve_locket_user(k["target"])
     if not resolved or not resolved.get("uid"):
         raise HTTPException(status_code=400, detail="Không tìm thấy tài khoản Locket")
@@ -4724,7 +4753,7 @@ async def shop_claim(request: Request):
     uid = resolved["uid"]
     ok, msg = alias_subscriber_revenuecat(
         "internal_mock_source", uid,
-        package_code=k["package"], note="Mua qua shop"
+        package_code=k["package"], note="Mua qua shop API key"
     )
     if not ok:
         raise HTTPException(status_code=400, detail=msg)
@@ -4737,16 +4766,16 @@ async def shop_claim(request: Request):
         "package": k["package"],
         "package_name": SHOP_PACK_NAMES.get(k["package"], ""),
         "expires_at": u["expires_at"],
-        "download_url": f"/api/gold/download-dns?uid={uid}&token={u['dns_token']}"
+        "download_url": f"/api/gold/download-dns?uid={uid}&token={u['dns_token']}",
     }
 
 
-# ----- Admin: xem danh sách key đã bán -----
+# ----- Admin xem danh sách key -----
 @app.get("/api/admin/shop/keys")
 async def admin_shop_keys(request: Request):
     if not is_admin_authenticated(request):
         raise HTTPException(status_code=401, detail="Unauthorized")
-    db = _shop_load_keys()
+    db = _shop_load()
     return {
         "total_keys": len(db.get("keys", {})),
         "total_orders": len(db.get("orders", {})),
@@ -4755,7 +4784,26 @@ async def admin_shop_keys(request: Request):
     }
 
 
-# ----- HTML trang shop (nhúng trực tiếp) -----
+# ----- Admin thu hồi key -----
+@app.post("/api/admin/shop/revoke")
+async def admin_shop_revoke(request: Request):
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON")
+    api_key = (body.get("api_key") or "").strip().upper()
+    if not api_key:
+        raise HTTPException(status_code=400, detail="Thiếu api_key")
+    db = _shop_load()
+    if api_key not in db["keys"]:
+        raise HTTPException(status_code=404, detail="Key không tồn tại")
+    db["keys"][api_key]["status"] = "revoked"
+    _shop_save(db)
+    return {"success": True}
+
+
 SHOP_HTML = """<!DOCTYPE html>
 <html lang="vi"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -4811,7 +4859,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="qr"><img id="qrImg" alt="QR"></div>
 <p class="muted" style="text-align:center;margin-bottom:6px">Nội dung chuyển khoản:</p>
 <div class="order-code" id="orderCode">—</div>
-<p class="muted" style="margin-top:12px">Đơn tự hủy sau 15 phút.</p>
+<p class="muted" style="margin-top:12px">Đơn tự hủy sau 15 phút. Hệ thống tự kiểm tra mỗi 5 giây.</p>
 <p id="status" style="text-align:center;color:#fbbf24;margin-top:12px;font-weight:600">
 <span class="status-dot"></span>Đang chờ thanh toán...
 </p>
@@ -4819,7 +4867,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <div id="step3" class="card hidden">
 <h3>✅ Thanh toán thành công!</h3>
-<p class="muted">API Key của bạn:</p>
+<p class="muted">API Key của bạn (lưu lại ngay):</p>
 <div id="apiKey" class="key">—</div>
 <button onclick="copyKey()">📋 Sao chép key</button>
 <div class="divider"></div>

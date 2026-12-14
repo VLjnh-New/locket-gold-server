@@ -4466,7 +4466,452 @@ async def start_auto_expire_loop():
                 print(f"⚠️ [AUTO EXPIRE LOOP ERR]: {e}")
             await asyncio.sleep(60)
     asyncio.create_task(_loop())
+# =====================================================================
+# SHOP BÁN API KEY — TÍCH HỢP TRỰC TIẾP VÀO SERVER
+# =====================================================================
+import secrets as _secrets
 
+SHOP_API_KEYS_FILE = os.path.join(BASE_DIR, "api_keys.json")
+SHOP_ORDERS_FILE = os.path.join(BASE_DIR, "shop_orders.json")
+
+# ⚠️ CẤU HÌNH — ĐỔI THEO Ý BẠN
+SHOP_SEPAY_API_KEY = "sepay_abc123_your_real_key_here"   # API key SePay của bạn
+SHOP_BANK_ID = "MBBANK"
+SHOP_ACC_NO = "0888385536"
+SHOP_ACC_NAME = "TỪ QUANG NAM"
+
+SHOP_PRICES = {
+    "free3d": 0,
+    "1m": 20000,
+    "1y": 49000,
+    "lifetime": 69000,
+}
+SHOP_PACK_NAMES = {
+    "free3d": "Free 3 ngày",
+    "1m": "Gói 1 tháng",
+    "1y": "Gói 1 năm",
+    "lifetime": "Gói Vĩnh Viễn",
+}
+
+_SHOP_LOCK = threading.RLock()
+
+
+def _shop_load_keys() -> dict:
+    if os.path.exists(SHOP_API_KEYS_FILE):
+        try:
+            with open(SHOP_API_KEYS_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {"keys": {}, "orders": {}, "free_used": {}}
+
+
+def _shop_save_keys(db: dict):
+    with _SHOP_LOCK:
+        try:
+            with open(SHOP_API_KEYS_FILE, "w", encoding="utf-8") as f:
+                json.dump(db, f, ensure_ascii=False, indent=2)
+        except Exception as e:
+            print(f"[SHOP] Lỗi lưu api_keys.json: {e}")
+
+
+def _shop_gen_key() -> str:
+    hexs = _secrets.token_hex(6).upper()
+    return f"LK-{hexs[0:4]}-{hexs[4:8]}-{hexs[8:12]}"
+
+
+def _shop_gen_order_code() -> str:
+    chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    return "LKG" + "".join(_secrets.choice(chars) for _ in range(13))
+
+
+def _shop_calc_expiry(package: str) -> str:
+    now = datetime.datetime.now(datetime.timezone.utc)
+    if package == "lifetime":
+        return "9999-09-09T09:09:09Z"
+    days = {"free3d": 3, "1m": 30, "1y": 365}.get(package, 30)
+    return (now + datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# ----- Trang HTML -----
+@app.get("/shop", response_class=HTMLResponse)
+async def shop_page():
+    return HTMLResponse(SHOP_HTML)
+
+
+# ----- Tạo đơn hàng (gói trả phí) -----
+@app.post("/api/shop/create-order")
+async def shop_create_order(request: Request):
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON")
+
+    target = (body.get("target") or "").strip()
+    package = (body.get("package") or "").strip()
+
+    if not target:
+        raise HTTPException(status_code=400, detail="Thiếu link/username Locket")
+    if package not in SHOP_PRICES:
+        raise HTTPException(status_code=400, detail="Gói không hợp lệ")
+    if package == "free3d":
+        raise HTTPException(status_code=400, detail="Gói free dùng /api/shop/claim-free")
+
+    db = _shop_load_keys()
+    code = _shop_gen_order_code()
+    now = datetime.datetime.now(datetime.timezone.utc)
+
+    db["orders"][code] = {
+        "target": target,
+        "package": package,
+        "amount": SHOP_PRICES[package],
+        "status": "pending",
+        "created_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "expires_at": (now + datetime.timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    _shop_save_keys(db)
+
+    return {
+        "success": True,
+        "code": code,
+        "amount": SHOP_PRICES[package],
+        "package": package,
+        "package_name": SHOP_PACK_NAMES[package],
+    }
+
+
+# ----- Gói free: tạo key ngay -----
+@app.post("/api/shop/claim-free")
+async def shop_claim_free(request: Request):
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON")
+
+    target = (body.get("target") or "").strip()
+    if not target:
+        raise HTTPException(status_code=400, detail="Thiếu link/username Locket")
+
+    # Resolve để chuẩn hóa target (tránh spam bằng nhiều biến thể link)
+    resolved = resolve_locket_user(target)
+    norm_target = (resolved.get("uid") if resolved else target).strip()
+
+    db = _shop_load_keys()
+    if norm_target in db["free_used"]:
+        raise HTTPException(status_code=429, detail="Tài khoản này đã dùng free 3 ngày rồi")
+
+    api_key = _shop_gen_key()
+    now_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    db["keys"][api_key] = {
+        "target": target,
+        "package": "free3d",
+        "status": "active",
+        "created_at": now_str,
+        "expires_at": _shop_calc_expiry("free3d"),
+    }
+    db["free_used"][norm_target] = now_str
+    _shop_save_keys(db)
+
+    return {"success": True, "api_key": api_key, "package": "free3d"}
+
+
+# ----- Poll kiểm tra thanh toán -----
+@app.get("/api/shop/check-payment")
+async def shop_check_payment(code: str = ""):
+    if not code:
+        raise HTTPException(status_code=400, detail="Thiếu code")
+    db = _shop_load_keys()
+    order = db["orders"].get(code)
+    if not order:
+        return {"paid": False}
+    if order.get("status") != "paid":
+        return {"paid": False}
+    return {
+        "paid": True,
+        "api_key": order.get("api_key", ""),
+        "package": order.get("package"),
+        "package_name": SHOP_PACK_NAMES.get(order.get("package"), ""),
+    }
+
+
+# ----- Webhook SePay -----
+@app.post("/api/shop/webhook-sepay")
+async def shop_webhook_sepay(request: Request):
+    auth = request.headers.get("authorization", "")
+    if auth != f"Apikey {SHOP_SEPAY_API_KEY}":
+        raise HTTPException(status_code=401, detail="Invalid SePay API key")
+
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON")
+
+    if payload.get("transferType") and payload["transferType"] != "in":
+        return {"success": True, "ignored": "outgoing"}
+
+    code = (payload.get("code") or "").strip()
+    amount = int(payload.get("transferAmount") or 0)
+    if not code:
+        return {"success": True, "ignored": "no_code"}
+
+    db = _shop_load_keys()
+    order = db["orders"].get(code)
+    if not order:
+        print(f"[SHOP WEBHOOK] Không tìm thấy order {code}")
+        return {"success": True, "ignored": "unknown_order"}
+
+    if amount < order["amount"]:
+        print(f"[SHOP WEBHOOK] Sai số tiền: {amount} < {order['amount']}")
+        return {"success": True, "ignored": "wrong_amount"}
+
+    if order.get("status") == "paid":
+        return {"success": True, "ignored": "already_paid"}
+
+    # Tạo key
+    api_key = _shop_gen_key()
+    now_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    db["keys"][api_key] = {
+        "target": order["target"],
+        "package": order["package"],
+        "status": "active",
+        "created_at": now_str,
+        "expires_at": _shop_calc_expiry(order["package"]),
+    }
+    order["status"] = "paid"
+    order["paid_at"] = now_str
+    order["api_key"] = api_key
+    order["sepay_amount"] = amount
+    _shop_save_keys(db)
+
+    print(f"[SHOP WEBHOOK] ✅ Order {code} -> key {api_key} ({order['package']})")
+    return {"success": True}
+
+
+# ----- Đổi key -> link tải mobileconfig -----
+@app.post("/api/shop/claim")
+async def shop_claim(request: Request):
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON")
+
+    api_key = (body.get("api_key") or "").strip().upper()
+    if not api_key:
+        raise HTTPException(status_code=400, detail="Thiếu api_key")
+
+    db = _shop_load_keys()
+    k = db["keys"].get(api_key)
+    if not k:
+        raise HTTPException(status_code=404, detail="API key không tồn tại")
+
+    if k.get("status") != "active":
+        raise HTTPException(status_code=403, detail="API key đã bị khóa")
+
+    exp_dt = parse_datetime_safe(k.get("expires_at", ""))
+    now = datetime.datetime.now(datetime.timezone.utc)
+    if exp_dt and now > exp_dt:
+        k["status"] = "expired"
+        _shop_save_keys(db)
+        raise HTTPException(status_code=403, detail="API key đã hết hạn")
+
+    # Resolve + kích hoạt Gold nội bộ
+    resolved = resolve_locket_user(k["target"])
+    if not resolved or not resolved.get("uid"):
+        raise HTTPException(status_code=400, detail="Không tìm thấy tài khoản Locket")
+
+    uid = resolved["uid"]
+    ok, msg = alias_subscriber_revenuecat(
+        "internal_mock_source", uid,
+        package_code=k["package"], note="Mua qua shop"
+    )
+    if not ok:
+        raise HTTPException(status_code=400, detail=msg)
+
+    u = load_users_db()["users"][uid]
+    return {
+        "success": True,
+        "api_key": api_key,
+        "username": resolved.get("username") or uid,
+        "package": k["package"],
+        "package_name": SHOP_PACK_NAMES.get(k["package"], ""),
+        "expires_at": u["expires_at"],
+        "download_url": f"/api/gold/download-dns?uid={uid}&token={u['dns_token']}"
+    }
+
+
+# ----- Admin: xem danh sách key đã bán -----
+@app.get("/api/admin/shop/keys")
+async def admin_shop_keys(request: Request):
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    db = _shop_load_keys()
+    return {
+        "total_keys": len(db.get("keys", {})),
+        "total_orders": len(db.get("orders", {})),
+        "keys": db.get("keys", {}),
+        "orders": db.get("orders", {}),
+    }
+
+
+# ----- HTML trang shop (nhúng trực tiếp) -----
+SHOP_HTML = """<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Locket Gold — Mua API Key</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:20px;background:#0f172a;color:#fff;min-height:100vh}
+h1{text-align:center;font-size:24px;margin-bottom:20px}
+h3{font-size:17px;margin-bottom:14px}
+.card{background:#1e293b;border-radius:16px;padding:20px;margin-bottom:16px;border:1px solid #334155}
+.pkg{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border:2px solid #334155;border-radius:12px;margin-bottom:10px;cursor:pointer;transition:.15s}
+.pkg:hover{border-color:#64748b}
+.pkg.active{border-color:#fbbf24;background:#292524}
+.pkg b{font-size:16px;display:block}
+.pkg small{font-size:12px;color:#94a3b8;display:block;margin-top:2px}
+.pkg .price{color:#fbbf24;font-weight:700;font-size:17px;white-space:nowrap}
+input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:15px;margin-bottom:12px;font-family:inherit}
+input:focus{outline:none;border-color:#fbbf24}
+button{width:100%;padding:14px;border:none;border-radius:10px;background:#fbbf24;color:#000;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit;transition:.15s}
+button:hover:not(:disabled){background:#fcd34d}
+button:disabled{opacity:.5;cursor:not-allowed}
+.qr{text-align:center;margin:16px 0}
+.qr img{width:240px;max-width:100%;border-radius:12px;background:#fff;padding:10px}
+.key{background:#000;color:#fbbf24;padding:16px;border-radius:10px;font-family:'Courier New',monospace;font-size:19px;text-align:center;letter-spacing:2px;margin:12px 0;word-break:break-all;font-weight:700}
+.order-code{background:#334155;color:#fbbf24;padding:12px;border-radius:10px;font-family:monospace;font-size:16px;text-align:center;letter-spacing:1px;margin:10px 0}
+.msg{padding:12px;border-radius:10px;margin-top:12px;font-size:14px;line-height:1.5}
+.msg.err{background:#7f1d1d;color:#fecaca}
+.msg.ok{background:#14532d;color:#bbf7d0}
+.hidden{display:none!important}
+.muted{color:#94a3b8;font-size:13px;line-height:1.6}
+.divider{height:1px;background:#334155;margin:20px 0}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fbbf24;margin-right:6px;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+</style></head><body>
+<h1>💛 Locket Gold</h1>
+
+<div id="step1" class="card">
+<h3>1. Chọn gói</h3>
+<div class="pkg" data-pkg="free3d"><div><b>Free 3 ngày</b><small>Dùng thử miễn phí</small></div><span class="price">0đ</span></div>
+<div class="pkg" data-pkg="1m"><div><b>Gói 1 tháng</b><small>30 ngày</small></div><span class="price">20.000đ</span></div>
+<div class="pkg" data-pkg="1y"><div><b>Gói 1 năm</b><small>365 ngày</small></div><span class="price">49.000đ</span></div>
+<div class="pkg" data-pkg="lifetime"><div><b>Gói Vĩnh Viễn</b><small>Mãi mãi</small></div><span class="price">69.000đ</span></div>
+<div class="divider"></div>
+<h3>2. Nhập link Locket</h3>
+<input id="target" placeholder="https://locket.cam/... hoặc @username">
+<button id="btnOrder" onclick="createOrder()">Tạo đơn hàng</button>
+<div id="msg1" class="msg hidden"></div>
+</div>
+
+<div id="step2" class="card hidden">
+<h3>Quét QR để thanh toán</h3>
+<p class="muted" id="payFor"></p>
+<div class="qr"><img id="qrImg" alt="QR"></div>
+<p class="muted" style="text-align:center;margin-bottom:6px">Nội dung chuyển khoản:</p>
+<div class="order-code" id="orderCode">—</div>
+<p class="muted" style="margin-top:12px">Đơn tự hủy sau 15 phút.</p>
+<p id="status" style="text-align:center;color:#fbbf24;margin-top:12px;font-weight:600">
+<span class="status-dot"></span>Đang chờ thanh toán...
+</p>
+</div>
+
+<div id="step3" class="card hidden">
+<h3>✅ Thanh toán thành công!</h3>
+<p class="muted">API Key của bạn:</p>
+<div id="apiKey" class="key">—</div>
+<button onclick="copyKey()">📋 Sao chép key</button>
+<div class="divider"></div>
+<h3>3. Tải file cấu hình DNS</h3>
+<input id="claimKey" placeholder="Dán API key">
+<button onclick="claim()">📥 Tải file cấu hình</button>
+<div id="msg3" class="msg hidden"></div>
+<div class="divider"></div>
+<h3>📌 Hướng dẫn iPhone</h3>
+<ol class="muted" style="padding-left:20px;line-height:1.9">
+<li>Tải file .mobileconfig (bấm Cho phép)</li>
+<li>Cài đặt iPhone → Đã tải về hồ sơ → Cài đặt</li>
+<li>Cài đặt chung → Giới thiệu → Cài đặt tin cậy chứng nhận → BẬT Locket Gold CA</li>
+<li>Mở lại Locket → tận hưởng Gold!</li>
+</ol>
+</div>
+
+<script>
+let selectedPkg=null,currentOrder=null,pollTimer=null;
+document.querySelectorAll('.pkg').forEach(el=>{
+  el.onclick=()=>{
+    document.querySelectorAll('.pkg').forEach(x=>x.classList.remove('active'));
+    el.classList.add('active');selectedPkg=el.dataset.pkg;
+  };
+});
+async function createOrder(){
+  const msg=document.getElementById('msg1');msg.classList.add('hidden');
+  const target=document.getElementById('target').value.trim();
+  if(!selectedPkg)return showMsg(msg,'⚠ Chọn gói','err');
+  if(!target)return showMsg(msg,'⚠ Nhập link Locket','err');
+  if(selectedPkg==='free3d'){
+    const btn=document.getElementById('btnOrder');btn.disabled=true;btn.textContent='Đang tạo...';
+    try{
+      const r=await fetch('/api/shop/claim-free',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target})});
+      const d=await r.json();
+      if(!r.ok)throw new Error(d.detail||'Lỗi');
+      showStep3(d.api_key);
+    }catch(e){showMsg(msg,'❌ '+e.message,'err');}
+    finally{btn.disabled=false;btn.textContent='Tạo đơn hàng';}
+    return;
+  }
+  const btn=document.getElementById('btnOrder');btn.disabled=true;btn.textContent='Đang tạo...';
+  try{
+    const r=await fetch('/api/shop/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target,package:selectedPkg})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.detail||'Lỗi');
+    currentOrder={code:d.code,amount:d.amount,package:d.package};
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('step2').classList.remove('hidden');
+    document.getElementById('payFor').textContent=d.package_name+' — '+d.amount.toLocaleString('vi-VN')+'đ';
+    document.getElementById('orderCode').textContent=d.code;
+    document.getElementById('qrImg').src='https://img.vietqr.io/image/MBBANK-0888385536-compact.png?amount='+d.amount+'&addInfo='+encodeURIComponent(d.code)+'&accountName='+encodeURIComponent('TỪ QUANG NAM');
+    poll();
+  }catch(e){showMsg(msg,'❌ '+e.message,'err');}
+  finally{btn.disabled=false;btn.textContent='Tạo đơn hàng';}
+}
+function poll(){
+  if(!currentOrder)return;
+  fetch('/api/shop/check-payment?code='+encodeURIComponent(currentOrder.code))
+    .then(r=>r.json()).then(d=>{
+      if(d.paid&&d.api_key){clearTimeout(pollTimer);currentOrder=null;
+        document.getElementById('step2').classList.add('hidden');showStep3(d.api_key);
+      }else{pollTimer=setTimeout(poll,5000);}
+    }).catch(()=>{pollTimer=setTimeout(poll,5000);});
+}
+function showStep3(k){
+  document.getElementById('step3').classList.remove('hidden');
+  document.getElementById('apiKey').textContent=k;
+  document.getElementById('claimKey').value=k;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function copyKey(){
+  const k=document.getElementById('apiKey').textContent;
+  navigator.clipboard.writeText(k).then(()=>alert('Đã sao chép!')).catch(()=>alert('Chép thủ công: '+k));
+}
+async function claim(){
+  const msg=document.getElementById('msg3');msg.className='msg';msg.classList.remove('hidden');msg.textContent='⏳ Đang xử lý...';
+  const api_key=document.getElementById('claimKey').value.trim();
+  if(!api_key){msg.className='msg err';msg.textContent='⚠ Nhập key';return;}
+  try{
+    const r=await fetch('/api/shop/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.detail||'Lỗi');
+    msg.className='msg ok';msg.textContent='✅ Đang tải file...';
+    window.location.href=d.download_url;
+  }catch(e){msg.className='msg err';msg.textContent='❌ '+e.message;}
+}
+function showMsg(el,t,c){el.textContent=t;el.className='msg '+c;el.classList.remove('hidden');}
+</script></body></html>"""
+# =====================================================================
+# END SHOP
+# =====================================================================
 def run_servers():
     import threading
     server_key = os.path.join(CERT_DIR, "server.key")

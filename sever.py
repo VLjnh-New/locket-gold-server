@@ -5099,7 +5099,7 @@ async def admin_ctv_add(request: Request):
             "password": password,
             "status": "active",
             "uses": uses,
-            "created_at": datetime.utcnow().isoformat() + "Z",
+            "created_at": datetime.now(timezone.utc).isoformat() + "Z",
         }
         save_ctv_db(cdb)
 

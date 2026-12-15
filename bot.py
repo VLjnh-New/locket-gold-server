@@ -36,11 +36,9 @@ from telegram.constants import ParseMode
 # =====================================================================
 # CẤU HÌNH BOT & NGÂN HÀNG (MB BANK - PHAM MINH HIEU)
 # =====================================================================
-BOT_TOKEN = "8229251775:AAGUB6CU2DP9cKoqb-ITXnWtSMERriqcRCg"
+BOT_TOKEN = "7714244144:AAEJp2KCzT5uhE_fyXRRe7e8_8SqQuY6Oro"
 ADMIN_IDS = [
-    5327204010,
-    6746223683,
-    8927135179
+    8347318335
 ]
 
 BANK_ID = "MB"            # Ngân hàng Quân Đội (MB Bank)
